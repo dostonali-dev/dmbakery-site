@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DM Bakery — Oreshka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, family-run, a little luxurious
+   IDEA: a boutique patisserie shop window and its price card
+   PICTURE: the real Oreshka box in a white frame on an amber hero
+   COLOUR and TYPE: white + amber #ffbf00 (brand), ink #2b2414 for text; Playfair Display + Nunito
+   LAYOUT: sticky white header, hero, product grid, values, how to order, footer; cart drawer */
+:root{--mus:#ffbf00;--mus2:#c98f00;--tint:#fff7dc;--white:#fff;--card:#fff;--ink:#2b2414;--mute:#6b5f45;--line:#2b241418;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--mus2);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+[hidden]{display:none!important}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:4px solid var(--mus);box-shadow:0 4px 16px #2b24140f}
+.bar{display:flex;align-items:center;gap:18px;min-height:70px}
+.logo{font:700 28px/1 "Playfair Display",Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}.logo span{color:var(--mus2)}
+nav{display:flex;gap:4px;margin-inline-start:auto}
+nav a{color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:10px}
+nav a:hover{background:var(--tint)}
+.cartbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 14px;border-radius:999px;border:0;background:var(--mus);color:var(--ink);font-weight:800}
+.cartbtn svg{width:22px;height:22px}
+.badge{min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#fff;color:var(--ink);font-size:14px;display:grid;place-items:center}
+.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.2)}}
+
+/* hero */
+.hero{background:var(--mus);color:var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(36px,6vw,80px)}
+.hero h1{font-size:clamp(34px,5vw,54px);color:var(--ink)}
+.hero p{font-size:18px;color:#3d3218;max-width:34em;margin:16px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:2px solid #fff;background:#fff;color:var(--ink);font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 20px #2b24141f}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
+.btn.main{background:var(--mus);border-color:var(--mus);color:var(--ink);width:100%;box-shadow:none}.btn.main:hover{background:var(--mus2);border-color:var(--mus2)}
+.btn:disabled{opacity:.45;cursor:default}
+.photo{position:relative;border-radius:28px;padding:10px;background:#fff;box-shadow:0 24px 50px #2b241433}
+.photo img{border-radius:20px;width:100%;aspect-ratio:4/3;object-fit:cover}
+.photo .halal{position:absolute;right:-10px;top:-14px;width:84px;height:84px;border-radius:50%;background:#fff;padding:5px;box-shadow:0 6px 16px #0006}
+.photo .halal img{border-radius:50%;width:100%;height:100%;object-fit:cover;aspect-ratio:1;clip-path:circle(46%)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.meta span{background:#ffffffb3;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap}
+
+/* sections */
+section.band{padding-block:clamp(44px,6vw,80px)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:28px}
+.head h2{font-size:clamp(30px,4vw,44px);color:var(--ink)}.head h2::after{content:"";display:block;width:56px;height:5px;border-radius:3px;background:var(--mus);margin-top:10px}
+.head p{margin:0;color:var(--mute);max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 20px #2b24140d;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #c98f0033;border-color:var(--mus)}
+.card .img{aspect-ratio:1;background:#fff;overflow:hidden}
+.card .img img{width:100%;height:100%;object-fit:cover}
+.card .body{padding:16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{font-size:21px;color:var(--ink)}
+.kr{color:var(--mute);font-size:14px}
+.price{display:flex;flex-direction:column;gap:0;margin:8px 0 12px}
+.price b{font-size:22px;color:var(--ink);white-space:nowrap}
+.price small{color:var(--mute);white-space:nowrap}
+.row{display:flex;flex-direction:column;gap:8px;margin-top:auto}.row .qty{justify-content:space-between}
+.qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.qty button{width:40px;height:44px;border:0;background:none;font-size:20px;font-weight:800;color:var(--mus2)}
+.qty output{min-width:26px;text-align:center;font-weight:800}
+.add{flex:1;min-height:44px;border:0;border-radius:14px;background:var(--mus);color:var(--ink);font-weight:800}
+.add:hover{background:var(--mus2)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+
+.values{background:var(--tint)}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.val{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line)}
+.val h3{font-size:24px;color:var(--ink);margin-bottom:6px}
+.val p{margin:0;color:var(--mute)}
+.val svg{width:40px;height:40px;margin-bottom:12px;color:var(--mus2)}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s}
+.step{position:relative;padding:22px 22px 22px 76px;background:var(--card);border-radius:20px;border:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:20px;width:40px;height:40px;border-radius:50%;background:var(--mus);color:var(--ink);display:grid;place-items:center;font:700 20px "Playfair Display",serif}
+.step b{display:block;font-size:18px;margin-bottom:2px}
+.step p{margin:0;color:var(--mute)}
+.phone{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:22px 26px;border-radius:22px;background:var(--mus);color:var(--ink)}
+.phone strong{font:700 clamp(26px,4vw,36px)/1 "Playfair Display",serif;color:var(--ink);white-space:nowrap}
+
+footer{background:#fff;color:var(--mute);padding-block:30px;border-top:4px solid var(--mus)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+footer .logo{font-size:24px}
+footer p{margin:0;font-size:14px}
+
+/* drawer, dialogs */
+.layer{position:fixed;inset:0;z-index:40;background:#2b241480;display:flex;justify-content:flex-end}
+.drawer{width:min(420px,100%);height:100%;background:var(--card);display:flex;flex-direction:column;padding:22px;box-shadow:-10px 0 40px #0006;animation:slide .25s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dhead h2{font-size:28px;color:var(--ink)}
+.x{width:44px;height:44px;border:0;border-radius:50%;background:#2a120810;font-size:24px}
+.items{flex:1;overflow:auto;margin:0 -4px;padding:0 4px}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.item img{width:56px;height:56px;border-radius:12px;object-fit:cover;grid-row:span 2}
+.item b{font-weight:800}
+.item .lt{text-align:right;font-weight:800;white-space:nowrap}
+.item small{color:var(--mute)}
+.item .qty{justify-self:start}.item .qty button{height:36px;width:34px}
+.del{border:0;background:none;color:var(--mus2);font-weight:700;min-height:36px;justify-self:end}
+.empty{text-align:center;color:var(--mute);padding:48px 12px}
+.foot{border-top:2px solid var(--line);padding-top:12px}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:12px}
+pre{white-space:pre-wrap;background:#2a12080a;border-radius:14px;padding:12px;font:14px/1.5 Nunito,sans-serif;margin:0 0 10px}
+.small{font-size:13px;color:var(--mute);margin:8px 0}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}.opt{font-weight:400;color:var(--mute)}
+input,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #2b241433;border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--mus2);box-shadow:0 0 0 3px #ffbf0055}
+.err{color:#b3261e;font-size:14px;font-weight:700;margin:0;min-height:0}.err:empty{display:none}
+.stack{display:grid;gap:8px}
+.center{align-items:center;justify-content:center;padding:16px}
+.bye{width:min(400px,100%);background:var(--card);border-radius:26px;padding:28px 24px;text-align:center;box-shadow:0 24px 60px #2b241455;animation:rise .3s ease-out;border:3px solid var(--mus)}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+.bye h2{font-size:28px;color:var(--ink);margin:8px 0}
+.bye p{color:var(--mute);margin:0 0 18px}
+.bow{width:96px;height:120px;overflow:visible}
+.bow .up{transform-origin:40px 68px;animation:bow 2.6s ease-in-out infinite}
+@keyframes bow{0%,25%,100%{transform:rotate(0)}45%,70%{transform:rotate(-35deg)}}
+#toast{position:fixed;left:50%;top:86px;transform:translate(-50%,-10px);z-index:60;background:var(--ink);color:#fff;border:2px solid var(--mus);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;max-width:calc(100% - 24px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:760px){
+  nav{display:none}.bar{justify-content:space-between}
+  .hero .wrap{grid-template-columns:1fr}
+  .photo .halal{width:66px;height:66px;right:-4px}
+  .cartbtn .lbl{display:none}
+}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:12px}.card.mix{grid-column:1/-1}.card.mix .img{aspect-ratio:16/10}.price{flex-direction:column;align-items:flex-start;gap:0}.card .body{padding:12px}.card h3{font-size:17px}.price b{font-size:18px}.row{flex-direction:column}.qty{justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top">DM <span>Bakery</span></a>
+    <nav aria-label="Asosiy"><a href="#mahsulotlar">Mahsulotlar</a><a href="#biz">Biz haqimizda</a><a href="#buyurtma">Buyurtma</a></nav>
+    <button class="cartbtn" id="openCart" aria-label="Savatcha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10h18l-2 10H5z"/><path d="M8 10l4-6 4 6"/><path d="M9 14v3M15 14v3"/></svg><span class="lbl">Savatcha</span><span class="badge" id="badge">0</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Oilaviy retsept bilan pishirilgan halal oreshka</h1>
+        <p>Qulupnay, shokolad, Dubai pistachio, klassik va mix — besh xil taʼm. Ishonch, halollik, sifat, taʼm!</p>
+        <div class="cta"><a class="btn" href="#mahsulotlar">Mahsulotlarni koʻrish</a><a class="btn ghost" href="#buyurtma">Qanday buyurtma beriladi</a></div>
+        <div class="meta"><span>7 dona bir qutida</span><span>Sof ogʻirligi 130 g ± 5 g</span><span>Halal</span></div>
+      </div>
+      <div class="photo"><img src="mix.webp" alt="DM Bakery Oreshka qutisi: 7 dona aralash taʼmli oreshka" width="785" height="560"><div class="halal"><img src="halal.webp" alt="Halal"></div></div>
+    </div>
+  </section>
+
+  <section class="band" id="mahsulotlar">
+    <div class="wrap">
+      <div class="head"><h2>Mahsulotlar</h2><p>Har bir quti — 7 dona oreshka. Sonini tanlang va savatchaga soling.</p></div>
+      <div class="grid" id="grid"></div>
+      <p class="note">Narxlar DM Bakery narx varaqasidan olingan.</p>
+    </div>
+  </section>
+
+  <section class="band values" id="biz">
+    <div class="wrap">
+      <div class="head"><h2>Biz haqimizda</h2><p>DM Bakery — oilamiz bilan boshlagan birinchi biznesimiz.</p></div>
+      <div class="vals">
+        <div class="val"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg><h3>Ishonch</h3><p>Oilaviy biznes — har bir qutiga oʻzimiz javob beramiz.</p></div>
+        <div class="val"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Halollik</h3><p>Mahsulotlarimiz halal.</p></div>
+        <div class="val"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><h3>Sifat</h3><p>Har bir qutida 7 dona, sof ogʻirligi 130 g ± 5 g.</p></div>
+        <div class="val"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M8 13c1 2 2.4 3 4 3s3-1 4-3M9 9.5h.01M15 9.5h.01"/></svg><h3>Taʼm</h3><p>Besh xil taʼm: qulupnay, shokolad, Dubai pistachio, klassik va mix.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="buyurtma">
+    <div class="wrap">
+      <div class="head"><h2>Qanday buyurtma beriladi</h2></div>
+      <div class="steps">
+        <div class="step"><b>Tanlang</b><p>Kerakli taʼm va qutilar sonini belgilang.</p></div>
+        <div class="step"><b>Savatchaga soling</b><p>Savatchada jami summa avtomatik hisoblanadi.</p></div>
+        <div class="step"><b>Yuboring</b><p>Ism va telefoningizni yozing — buyurtma bizga darhol yetib keladi.</p></div>
+      </div>
+      <div class="phone"><span>Buyurtma uchun telefon</span><strong>010-3943-2233</strong></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span class="logo">DM <span>Bakery</span></span><p>DM Bakery · Halal oreshka · 010-3943-2233</p></div>
+</footer>
+
+<div class="layer" id="cart" hidden>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cname">
+    <div class="dhead"><h2 id="cname">Savatcha</h2><button class="x" data-close aria-label="Yopish">×</button></div>
+    <div class="items" id="items"></div>
+    <div class="foot">
+      <div class="tot"><span>Jami</span><span id="total">₩0</span></div>
+      <form id="oform" hidden class="stack" novalidate>
+        <label>Ismingiz<input name="name" required maxlength="60" autocomplete="name"></label>
+        <label>Telefon raqamingiz<input name="phone" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-1234-5678"></label>
+        <label>Yetkazib berish manzili<textarea name="address" required maxlength="200" rows="2" autocomplete="street-address" placeholder="Shahar, tuman, koʻcha, uy / xonadon"></textarea></label>
+        <label>Izoh <span class="opt">(ixtiyoriy)</span><textarea name="note" maxlength="300" rows="2" placeholder="Qulay vaqt, eshik kodi…"></textarea></label>
+        <p class="err" id="ferr" role="alert"></p>
+        <button class="btn main" type="submit" id="send">Buyurtmani yuborish</button>
+      </form>
+      <div id="order" hidden class="stack"><p class="small"><b>Onlayn yuborib boʻlmadi.</b> Quyidagi matnni nusxalab, 010-3943-2233 raqamiga yuboring.</p><pre id="otext"></pre><button class="btn ghost" type="button" id="copy">Matnni nusxalash</button><button class="btn main" type="button" id="done">Tayyor</button></div>
+      <button class="btn main" id="checkout">Buyurtma berish</button>
+    </div>
+  </aside>
+</div>
+
+<div class="layer center" id="byeL" hidden>
+  <div class="bye" role="dialog" aria-modal="true" aria-labelledby="byeT">
+    <svg class="bow" viewBox="0 0 80 100" aria-hidden="true">
+      <rect x="30" y="64" width="8" height="32" rx="3" fill="#3a2218"/><rect x="42" y="64" width="8" height="32" rx="3" fill="#3a2218"/>
+      <g class="up">
+        <rect x="24" y="34" width="32" height="36" rx="10" fill="#fff" stroke="#3a2218" stroke-width="2"/>
+        <rect x="25" y="56" width="30" height="7" fill="#ffbf00"/>
+        <circle cx="40" cy="24" r="11" fill="#f2c9a0" stroke="#3a2218" stroke-width="2"/>
+        <path d="M35 24q2 2 4 0M42 24q2 2 4 0M37 28q3 3 6 0" stroke="#3a2218" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M30 14a6 6 0 0 1 3-9a7 7 0 0 1 14 0a6 6 0 0 1 3 9z" fill="#fff" stroke="#3a2218" stroke-width="2"/>
+        <rect x="31" y="12" width="18" height="5" rx="1" fill="#fff" stroke="#3a2218" stroke-width="2"/>
+        <rect x="34" y="42" width="24" height="7" rx="3.5" fill="#fff" stroke="#3a2218" stroke-width="2"/>
+      </g>
+    </svg>
+    <h2 id="byeT">Rahmat! Yana kelib turing</h2>
+    <p id="byeP"></p>
+    <button class="btn main" data-close>Xayr!</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const P=[
+  {name:"Qulupnay",kr:"오레슈카 딸기맛",price:4900,img:"qulupnay.webp"},
+  {name:"Shokolad",kr:"오레슈카 초콜릿맛",price:5200,img:"shokolad.webp"},
+  {name:"Dubai pistachio",kr:"오레슈카 두바이 피스타치오맛",price:6900,img:"pistachio.webp"},
+  {name:"Klassik",kr:"오레슈카 클래식맛",price:4900,img:"klassik.webp"},
+  {name:"Mix",kr:"오레슈카 믹스 · aralash taʼmlar",price:5500,img:"mix_sq.webp"}
+];
+const $=s=>document.querySelector(s);
+const won=n=>"₩"+n.toLocaleString("ko-KR");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let cart={};
+try{const s=JSON.parse(localStorage.getItem("dmcart")||"{}");if(s&&typeof s==="object")cart=s}catch(e){}
+const save=()=>{try{localStorage.setItem("dmcart",JSON.stringify(cart))}catch(e){}};
+const qn=P.map(()=>1);
+
+$("#grid").innerHTML=P.map((p,i)=>`<article class="card${i===4?" mix":""}">
+  <div class="img"><img src="${p.img}" alt="${p.name} oreshka" width="480" height="480"></div>
+  <div class="body"><h3>${p.name}</h3><span class="kr">${p.kr}</span>
+    <div class="price"><b>${won(p.price)}</b><small>1 quti · 7 dona</small></div>
+    <div class="row"><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Kamaytirish">−</button><output id="q${i}">1</output><button data-i="${i}" data-d="1" aria-label="Koʻpaytirish">+</button></div>
+    <button class="add" data-add="${i}">Savatchaga</button></div></div></article>`).join("");
+
+let tt;function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),2200)}
+function badge(b){const n=Object.values(cart).reduce((a,c)=>a+c,0);const el=$("#badge");el.textContent=n;if(b){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
+
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.add!==undefined){const i=+b.dataset.add;cart[i]=clamp((cart[i]||0)+qn[i],0,99);save();badge(true);toast(`Savatchaga ${qn[i]} quti «${P[i].name}» solindi`);qn[i]=1;$("#q"+i).textContent=1;return}
+  const i=+b.dataset.i;qn[i]=clamp(qn[i]+ +b.dataset.d,1,99);$("#q"+i).textContent=qn[i]});
+
+function renderCart(){
+  const ids=Object.keys(cart).filter(k=>cart[k]>0&&P[k]);
+  $("#items").innerHTML=ids.length?ids.map(k=>{const p=P[k],q=cart[k];return `<div class="item"><img src="${p.img}" alt=""><div><b>${p.name}</b><br><small>${won(p.price)} / quti</small></div><span class="lt">${won(p.price*q)}</span><div class="qty"><button data-k="${k}" data-d="-1" aria-label="Kamaytirish">−</button><output>${q}</output><button data-k="${k}" data-d="1" aria-label="Koʻpaytirish">+</button></div><button class="del" data-del="${k}">Olib tashlash</button></div>`}).join(""):`<p class="empty">Savatcha hozircha boʻsh.<br>Mahsulotlardan tanlang.</p>`;
+  const tot=ids.reduce((a,k)=>a+P[k].price*cart[k],0);
+  $("#total").textContent=won(tot);$("#checkout").disabled=!ids.length;$("#order").hidden=true;$("#oform").hidden=true;$("#checkout").hidden=false;
+  return {ids,tot};
+}
+$("#items").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.del!==undefined)delete cart[b.dataset.del];else{const k=b.dataset.k;cart[k]=clamp((cart[k]||0)+ +b.dataset.d,0,99);if(!cart[k])delete cart[k]}
+  save();badge();renderCart()};
+let lastFocus=null;
+function open(id){lastFocus=document.activeElement;const l=$(id);l.hidden=false;const f=l.querySelector("button");f&&f.focus()}
+function closeAll(){document.querySelectorAll(".layer").forEach(l=>l.hidden=true);lastFocus&&lastFocus.focus&&lastFocus.focus()}
+$("#openCart").onclick=()=>{renderCart();open("#cart")};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeAll);
+document.querySelectorAll(".layer").forEach(l=>l.addEventListener("click",e=>{if(e.target===l)closeAll()}));
+addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+$("#checkout").onclick=()=>{const {ids}=renderCart();if(!ids.length)return;$("#checkout").hidden=true;$("#oform").hidden=false;$("#oform").name.focus()};
+function orderText(f){const ids=Object.keys(cart).filter(k=>cart[k]>0&&P[k]),tot=ids.reduce((a,k)=>a+P[k].price*cart[k],0);
+  return "DM Bakery — buyurtma\n"+`Ism: ${f.name}\nTelefon: ${f.phone}\nManzil: ${f.address}`+(f.note?`\nIzoh: ${f.note}`:"")+"\n"+ids.map(k=>`• ${P[k].name} oreshka × ${cart[k]} quti = ${won(P[k].price*cart[k])}`).join("\n")+`\nJami: ${won(tot)}`}
+$("#oform").addEventListener("submit",async e=>{e.preventDefault();const F=e.target,f={name:F.name.value.trim(),phone:F.phone.value.trim(),address:F.address.value.trim(),note:F.note.value.trim()};
+  if(!f.name){$("#ferr").textContent="Ismingizni yozing.";F.name.focus();return}
+  if(!/^[0-9+\-\s()]{7,20}$/.test(f.phone)){$("#ferr").textContent="Telefon raqamini toʻgʻri yozing, masalan 010-1234-5678.";F.phone.focus();return}
+  if(f.address.length<5){$("#ferr").textContent="Yetkazib berish manzilini yozing.";F.address.focus();return}
+  $("#ferr").textContent="";const b=$("#send");b.disabled=true;b.textContent="Yuborilmoqda…";
+  const items=Object.keys(cart).filter(k=>cart[k]>0&&P[k]).map(k=>({name:P[k].name,qty:cart[k]}));
+  let ok=false;try{const r=await fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...f,items})});ok=r.ok&&(await r.json()).ok}catch(err){}
+  b.disabled=false;b.textContent="Buyurtmani yuborish";
+  if(ok){finish(true);return}
+  $("#otext").textContent=orderText(f);F.hidden=true;$("#order").hidden=false});
+function finish(sent){$("#byeP").textContent=sent===true?"Buyurtmangiz qabul qilindi — tez orada siz bilan bogʻlanamiz. Oreshkalarimiz sizni sogʻinib qoladi!":"Oreshkalarimiz sizni sogʻinib qoladi! Buyurtma matnini 010-3943-2233 ga yuborishni unutmang.";cart={};save();badge();renderCart();$("#oform").reset();document.querySelectorAll(".layer").forEach(l=>l.hidden=true);open("#byeL")}
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#otext").textContent);toast("Buyurtma matni nusxalandi")}catch(e){toast("Matnni belgilab, qoʻlda nusxalang")}};
+$("#done").onclick=finish;
+badge();
+}
+</script>
+</body>
+</html>
