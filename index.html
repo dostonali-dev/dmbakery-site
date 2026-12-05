@@ -235,7 +235,7 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
     <div class="feat"><b>Halal</b><span>ishonch va halollik</span></div>
     <div class="feat"><b>Oilaviy</b><span>oʻz retseptimiz</span></div>
     <div class="feat"><b>Qoʻlda</b><span>har biri qoʻlda tayyorlanadi</span></div>
-    <div class="feat"><b>5+ tur</b><span>oreshkadan eklergacha</span></div>
+    <div class="feat"><b>Har kuni</b><span>yangi pishiriqlar</span></div>
   </div>
 
   <div class="call"><span>Savollar boʻlsa, qoʻngʻiroq qiling</span><b>010-3943-2233</b></div>
@@ -311,23 +311,20 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
 <script>
 {
 const CATS=[
-  {id:"oreshka",name:"Oreshka",img:"pistachio.webp"},
-  {id:"rogalik",name:"Rogalik",img:"rogalik.webp"},
-  {id:"bulochka",name:"Bulochka",img:"bulochka.webp"},
-  {id:"ekler",name:"Ekler",img:"eklerchoco.webp"},
-  {id:"trubochka",name:"Trubochka",img:"trubochka.webp"}
+  {id:"pishiriq",name:"Pishiriqlar",img:"pishiriq.webp"},
+  {id:"tort",name:"Tortlar",svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M5 20v-6h14v6M7 14v-3h10v3"/><path d="M12 11V8M12 5.5c.8 0 1.2-.7 1.2-1.2S12 3 12 3s-1.2.8-1.2 1.3.4 1.2 1.2 1.2z"/><path d="M5 16.5c1.2 0 1.2 1 2.3 1s1.2-1 2.3-1 1.2 1 2.4 1 1.2-1 2.3-1 1.2 1 2.4 1 1.1-1 2.3-1"/></svg>'}
 ];
 const OR=[["7 dona","1 qutida"],["130 g","± 5 g"],["Halal","mahsulot"]], ONE=[["1 dona","narxi"],["Qoʻlda","tayyorlanadi"],["Halal","mahsulot"]];
 const META={
-  qulupnay:{cat:"oreshka",unit:"quti",kr:"오레슈카 딸기맛",img:"qulupnay.webp",tint:"#ffe3e6",chips:OR,desc:"Qulupnay taʼmli oreshka. Bir qutida 7 dona."},
-  shokolad:{cat:"oreshka",unit:"quti",kr:"오레슈카 초콜릿맛",img:"shokolad.webp",tint:"#f4e6dc",chips:OR,desc:"Shokolad taʼmli oreshka. Bir qutida 7 dona."},
-  pistachio:{cat:"oreshka",unit:"quti",kr:"오레슈카 두바이 피스타치오맛",img:"pistachio.webp",tint:"#e9f4dc",chips:OR,desc:"Dubai pistachio taʼmli oreshka. Bir qutida 7 dona."},
-  klassik:{cat:"oreshka",unit:"quti",kr:"오레슈카 클래식맛",img:"klassik.webp",tint:"#fff0d8",chips:OR,desc:"Klassik taʼmli oreshka. Bir qutida 7 dona."},
-  rogalik:{cat:"rogalik",unit:"dona",kr:"로갈릭",img:"rogalik.webp",tint:"#f6ece2",chips:ONE,desc:"Oilaviy retsept bilan qoʻlda tayyorlangan rogalik."},
-  bulochka:{cat:"bulochka",unit:"dona",kr:"불로치카",img:"bulochka.webp",tint:"#fbe9d4",chips:ONE,desc:"Yumshoq, tilla rang qobiqli bulochka."},
-  ekler:{cat:"ekler",unit:"dona",kr:"에클레어",img:"ekler.webp",tint:"#fdf0e0",chips:ONE,desc:"Shakar kukuni sepilgan klassik ekler."},
-  eklerchoco:{cat:"ekler",unit:"dona",kr:"초코 에클레어",img:"eklerchoco.webp",tint:"#f1e2d8",chips:ONE,desc:"Shokolad glazuri va oq shokolad chiziqlari bilan ekler."},
-  trubochka:{cat:"trubochka",unit:"dona",kr:"와플 트루보치카",img:"trubochka.webp",tint:"#fbeadb",chips:ONE,desc:"Qarsildoq vafli trubochka."}
+  qulupnay:{cat:"pishiriq",unit:"quti",kr:"오레슈카 딸기맛",img:"qulupnay.webp",tint:"#ffe3e6",chips:OR,desc:"Qulupnay taʼmli oreshka. Bir qutida 7 dona."},
+  shokolad:{cat:"pishiriq",unit:"quti",kr:"오레슈카 초콜릿맛",img:"shokolad.webp",tint:"#f4e6dc",chips:OR,desc:"Shokolad taʼmli oreshka. Bir qutida 7 dona."},
+  pistachio:{cat:"pishiriq",unit:"quti",kr:"오레슈카 두바이 피스타치오맛",img:"pistachio.webp",tint:"#e9f4dc",chips:OR,desc:"Dubai pistachio taʼmli oreshka. Bir qutida 7 dona."},
+  klassik:{cat:"pishiriq",unit:"quti",kr:"오레슈카 클래식맛",img:"klassik.webp",tint:"#fff0d8",chips:OR,desc:"Klassik taʼmli oreshka. Bir qutida 7 dona."},
+  rogalik:{cat:"pishiriq",unit:"dona",kr:"로갈릭",img:"rogalik.webp",tint:"#f6ece2",chips:ONE,desc:"Oilaviy retsept bilan qoʻlda tayyorlangan rogalik."},
+  bulochka:{cat:"pishiriq",unit:"dona",kr:"불로치카",img:"bulochka.webp",tint:"#fbe9d4",chips:ONE,desc:"Yumshoq, tilla rang qobiqli bulochka."},
+  ekler:{cat:"pishiriq",unit:"dona",kr:"에클레어",img:"ekler.webp",tint:"#fdf0e0",chips:ONE,desc:"Shakar kukuni sepilgan klassik ekler."},
+  eklerchoco:{cat:"pishiriq",unit:"dona",kr:"초코 에클레어",img:"eklerchoco.webp",tint:"#f1e2d8",chips:ONE,desc:"Shokolad glazuri va oq shokolad chiziqlari bilan ekler."},
+  trubochka:{cat:"pishiriq",unit:"dona",kr:"와플 트루보치카",img:"trubochka.webp",tint:"#fbeadb",chips:ONE,desc:"Qarsildoq vafli trubochka."}
 };
 let P=Object.keys(META).map(id=>({id,name:{qulupnay:"Qulupnay",shokolad:"Shokolad",pistachio:"Dubai pistachio",klassik:"Klassik",rogalik:"Rogalik",bulochka:"Bulochka",ekler:"Ekler",eklerchoco:"Ekler choco",trubochka:"Vafelniy trubochka"}[id],price:{qulupnay:4900,shokolad:5200,pistachio:6900,klassik:4900}[id]||0,available:true}));
 const sellable=p=>p&&p.available&&p.price>0&&(p.stock==null||p.stock>0);
@@ -344,7 +341,7 @@ let filter="all",query="";
 
 function renderCats(){
   $("#cats").innerHTML=`<button class="cat" data-c="all" aria-pressed="${filter==="all"}"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>Hammasi</button>`+
-    CATS.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${filter===c.id}"><span class="dot"><img src="${c.img}" alt=""></span>${c.name}</button>`).join("");
+    CATS.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${filter===c.id}"><span class="dot">${c.img?`<img src="${c.img}" alt="">`:c.svg}</span>${c.name}</button>`).join("");
 }
 const cardHTML=p=>{const m=META[p.id],ok=sellable(p);return `<article class="card${ok||p.price<=0?"":" off"}" data-id="${p.id}" style="--tint:${m.tint}" tabindex="0" aria-label="${escH(p.name)}">
     <div class="ph"><img src="${m.img}" alt="${escH(p.name)}" width="480" height="480" loading="lazy"></div>
@@ -355,7 +352,7 @@ function renderGrid(){
   const q=query.toLowerCase();
   const list=P.filter(p=>(filter==="all"||META[p.id].cat===filter)&&(!q||(p.name+" "+META[p.id].kr).toLowerCase().includes(q)));
   $("#cnt").textContent=list.length+" ta mahsulot";
-  $("#grid").innerHTML=list.length?list.map(cardHTML).join(""):`<p class="empty">Hech narsa topilmadi.</p>`;
+  $("#grid").innerHTML=list.length?list.map(cardHTML).join(""):`<p class="empty">${!q&&filter!=="all"?CATS.find(c=>c.id===filter).name+" tez orada qoʻshiladi.":"Hech narsa topilmadi."}</p>`;
 }
 $("#cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;filter=b.dataset.c;renderCats();renderGrid()};
 $("#q").oninput=e=>{query=e.target.value.trim();renderGrid()};
