@@ -68,6 +68,12 @@ export class Store extends DurableObject {
     for (const i of items) this.sql.exec(`UPDATE products SET stock = MAX(stock - ?, 0) WHERE id = ? AND stock IS NOT NULL`, i.qty, i.id);
     return { id, created, items, total };
   }
+  ordersByPhone(digits) {
+    return this.sql.exec(`SELECT id, created, phone, items, total, status FROM orders ORDER BY id DESC LIMIT 2000`).toArray()
+      .filter((r) => String(r.phone).replace(/\D/g, "") === digits).slice(0, 10)
+      .map((r) => ({ id: r.id, created: r.created, total: r.total, status: r.status,
+        items: JSON.parse(r.items).map((i) => ({ name: i.name, qty: i.qty })) }));
+  }
   orders(status) {
     const rows = STATUSES.includes(status)
       ? this.sql.exec(`SELECT * FROM orders WHERE status = ? ORDER BY id DESC LIMIT 300`, status).toArray()
@@ -160,6 +166,11 @@ export default {
     if (p.startsWith("/api/")) {
       const store = env.STORE.get(env.STORE.idFromName("main"));
       if (p === "/api/products" && request.method === "GET") return json({ ok: true, products: await store.products() });
+      if (p === "/api/my-orders" && request.method === "GET") {
+        const digits = (url.searchParams.get("phone") || "").replace(/\D/g, "");
+        if (digits.length < 9 || digits.length > 15) return json({ ok: false, error: "phone" }, 400);
+        return json({ ok: true, orders: await store.ordersByPhone(digits) });
+      }
       if (p === "/api/order") return request.method === "POST" ? order(request, env, store, ctx) : json({ ok: false }, 405);
       if (p.startsWith("/api/admin/")) return admin(request, env, store, p);
       return json({ ok: false, error: "not found" }, 404);
