@@ -58,7 +58,7 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT, price INTEGER, available INTEGER, sort INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER, name TEXT, phone TEXT,
       address TEXT, note TEXT, items TEXT, total INTEGER, status TEXT)`);
-    for (const col of ["stock INTEGER", "cat TEXT", "unit TEXT", "kr TEXT", "descr TEXT", "tint TEXT", "img TEXT", "deleted INTEGER DEFAULT 0", "imgs TEXT"])
+    for (const col of ["stock INTEGER", "cat TEXT", "unit TEXT", "kr TEXT", "descr TEXT", "tint TEXT", "img TEXT", "deleted INTEGER DEFAULT 0", "imgs TEXT", "likes INTEGER DEFAULT 0"])
       try { this.sql.exec(`ALTER TABLE products ADD COLUMN ${col}`); } catch {}
     this.sql.exec(`CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT, data BLOB, updated INTEGER)`);
     this.sql.exec(`DELETE FROM products WHERE id = 'mix'`);
@@ -77,7 +77,7 @@ export class Store extends DurableObject {
     return this.sql.exec(`SELECT * FROM products ${all ? "" : "WHERE IFNULL(deleted, 0) = 0"} ORDER BY sort`).toArray()
       .map((p) => ({ id: p.id, name: p.name, price: p.price, available: !!p.available, stock: p.stock ?? null,
         cat: p.cat || "pishiriq", unit: p.unit || "dona", kr: p.kr || "", desc: p.descr || "", tint: p.tint || "#fbeadb",
-        imgs: this.imgsOf(p), img: this.imgsOf(p)[0] || "" }));
+        imgs: this.imgsOf(p), img: this.imgsOf(p)[0] || "", likes: p.likes || 0 }));
   }
   one(id) { return this.products().find((p) => p.id === id) || null; }
   createProduct(d) {
@@ -87,6 +87,10 @@ export class Store extends DurableObject {
     this.sql.exec(`INSERT INTO products (id, name, price, available, sort, cat, unit, kr, descr, tint, img, deleted) VALUES (?, ?, 0, 1, ?, 'pishiriq', 'dona', '', '', ?, '', 0)`,
       id, "Yangi mahsulot", sort, TINTS[n % TINTS.length]);
     return this.updateProduct(id, d);
+  }
+  like(id, on) {
+    const r = this.sql.exec(`UPDATE products SET likes = MAX(IFNULL(likes, 0) + ?, 0) WHERE id = ? AND IFNULL(deleted, 0) = 0`, on ? 1 : -1, id).rowsWritten;
+    return r ? this.sql.exec(`SELECT likes FROM products WHERE id = ?`, id).one().likes : null;
   }
   deleteProduct(id) {
     const p = this.one(id);
@@ -278,6 +282,11 @@ export default {
         const digits = (url.searchParams.get("phone") || "").replace(/\D/g, "");
         if (digits.length < 9 || digits.length > 15) return json({ ok: false, error: "phone" }, 400);
         return json({ ok: true, orders: await store.ordersByPhone(digits) });
+      }
+      if (p === "/api/like" && request.method === "POST") {
+        const d = await request.json().catch(() => ({}));
+        const n = await store.like(clean(d.id, 20), d.on !== false);
+        return n === null ? json({ ok: false }, 404) : json({ ok: true, likes: n });
       }
       if (p === "/api/order") return request.method === "POST" ? order(request, env, store, ctx) : json({ ok: false }, 405);
       if (p.startsWith("/api/admin/")) return admin(request, env, store, p);

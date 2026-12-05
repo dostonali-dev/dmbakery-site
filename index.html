@@ -98,6 +98,16 @@ h1,h2,h3{margin:0;font-weight:500;line-height:1.1;text-wrap:balance}
 .card.off .plus,.plus:disabled{background:#e6dfda;box-shadow:none;cursor:not-allowed}
 .sold{position:absolute;top:20px;left:20px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
 .sold.few{background:#c0392b}
+.heart{position:absolute;top:18px;right:18px;z-index:2;display:flex;align-items:center;gap:4px;min-width:40px;height:40px;padding:0 10px;border:0;border-radius:20px;background:#ffffffe6;box-shadow:0 4px 12px #2d24201a;color:#b9aaa0;font-size:13px;font-weight:600}
+.heart svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.heart span:empty{display:none}
+.heart.on{color:#e8456b}.heart.on svg{fill:currentColor}
+.heart.big{position:static;height:44px;padding:0 14px}
+.heart.burst svg{animation:beat .45s}@keyframes beat{30%{transform:scale(1.35)}60%{transform:scale(.9)}}
+.mini-heart{position:fixed;z-index:90;pointer-events:none;color:#e8456b;width:16px;height:16px}
+.mini-heart svg{width:100%;height:100%;fill:currentColor}
+.pv-top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cat.fav .dot svg{width:26px;height:26px;fill:#e8456b;color:#e8456b}.cat.fav[aria-pressed=true] .dot{background:#fff}
 /* fly to basket */
 .fly{position:fixed;z-index:80;pointer-events:none;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 10px 24px #2d242040;will-change:transform,opacity}
 .fly img{width:100%;height:100%;object-fit:cover}
@@ -163,7 +173,7 @@ footer{padding:22px 0 calc(22px + env(safe-area-inset-bottom));color:var(--mute)
 .pv-act .btn{flex:1}
 .pv-act .tot{min-width:120px;display:grid;place-items:center;background:#fff;border-radius:16px;font-weight:600;white-space:nowrap}
 .card .soon{font-size:13px;color:var(--mute);font-weight:500}
-@media(max-width:760px){.pv-grid{grid-template-columns:1fr}.pv-info{padding-top:22px}.pv-info h1{text-align:center}.pv-info .kr,.pv-price{text-align:center}.pv-info .crumb{display:table;margin:0 auto}}
+@media(max-width:760px){.pv-grid{grid-template-columns:1fr}.pv-info{padding-top:22px}.pv-info h1{text-align:center}.pv-info .kr,.pv-price{text-align:center}.pv-top-row{justify-content:center}}
 
 /* sheets */
 .layer{position:fixed;inset:0;z-index:40;background:#2d242066;display:flex;align-items:flex-end;justify-content:center}
@@ -326,7 +336,7 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
     <div class="stepper"><button data-q="-1" aria-label="Kamaytirish">−</button><output id="pvQ">1</output><button data-q="1" aria-label="Koʻpaytirish">+</button></div>
    </div>
    <div class="pv-info">
-    <span class="crumb" id="pvCat"></span>
+    <div class="pv-top-row"><span class="crumb" id="pvCat"></span><span id="pvHeart"></span></div>
     <h1 id="pvName"></h1><p class="kr" id="pvKr"></p>
     <p class="pv-price" id="pvPrice"></p>
     <div class="chips" id="pvChips"></div>
@@ -442,17 +452,33 @@ const save=()=>{try{localStorage.setItem("dmcart2",JSON.stringify(cart))}catch(e
 let filter="all",query="";
 
 function renderCats(){
-  $("#cats").innerHTML=`<button class="cat" data-c="all" aria-pressed="${filter==="all"}"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>Hammasi</button>`+
+  const nFav=P.filter(p=>liked[p.id]).length;if(filter==="fav"&&!nFav)filter="all";
+  $("#cats").innerHTML=(nFav?`<button class="cat fav" data-c="fav" aria-pressed="${filter==="fav"}"><span class="dot">${heartSVG}</span>Sevimlilar</button>`:"")+`<button class="cat" data-c="all" aria-pressed="${filter==="all"}"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>Hammasi</button>`+
     CATS.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${filter===c.id}"><span class="dot">${c.img?`<img src="${c.img}" alt="">`:c.svg}</span>${c.name}</button>`).join("");
 }
+const LK_KEY="dmlikes";let liked={};try{liked=JSON.parse(localStorage.getItem(LK_KEY)||"{}")||{}}catch(e){}
+const heartSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+const heartHTML=(p,big)=>`<button class="heart${big?" big":""}${liked[p.id]?" on":""}" data-like="${p.id}" aria-pressed="${!!liked[p.id]}" aria-label="Yoqdi">${heartSVG}<span>${p.likes||""}</span></button>`;
+async function toggleLike(id,btn){const p=byId(id);if(!p)return;const on=!liked[id];
+  if(on)liked[id]=1;else delete liked[id];try{localStorage.setItem(LK_KEY,JSON.stringify(liked))}catch(e){}
+  p.likes=Math.max(0,(p.likes||0)+(on?1:-1));
+  document.querySelectorAll(`[data-like="${id}"]`).forEach(b=>{b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.querySelector("span").textContent=p.likes||""});
+  if(on&&btn){btn.classList.remove("burst");void btn.offsetWidth;btn.classList.add("burst");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)hearts(btn)}
+  if(filter==="fav")renderGrid();renderCats();
+  try{const r=await fetch("/api/like",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,on})});const d=await r.json();if(d.ok){p.likes=d.likes;document.querySelectorAll(`[data-like="${id}"] span`).forEach(s=>s.textContent=p.likes||"")}}catch(e){}}
+function hearts(btn){const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let k=0;k<6;k++){const h=document.createElement("i");h.className="mini-heart";h.innerHTML=heartSVG;h.style.left=x+"px";h.style.top=y+"px";document.body.appendChild(h);
+    const a=-Math.PI/2+(k-2.5)*.45,d=40+Math.random()*24;
+    h.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1)`,opacity:0}],{duration:650+Math.random()*200,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>h.remove()}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(!b)return;e.preventDefault();e.stopPropagation();toggleLike(b.dataset.like,b)},true);
 const cardHTML=p=>{const m=META[p.id],ok=sellable(p);return `<article class="card${ok||p.price<=0?"":" off"}" data-id="${p.id}" style="--tint:${m.tint}" tabindex="0" aria-label="${escH(p.name)}">
-    <div class="ph"><img src="${m.img}" alt="${escH(p.name)}" width="480" height="480" loading="lazy"></div>
+    <div class="ph"><img src="${m.img}" alt="${escH(p.name)}" width="480" height="480" loading="lazy"></div>${heartHTML(p)}
     ${sellable(p)||p.price<=0?(p.stock!=null&&p.stock<=5&&p.stock>0?`<span class="sold few">${p.stock} ta qoldi</span>`:""):'<span class="sold">Tugagan</span>'}
     <div class="body"><h3>${escH(p.name)}</h3><span class="kr">${m.kr}</span>
     <div class="row">${p.price>0?`<span class="price">${won(p.price)}</span>`:'<span class="soon">Narxi tez orada</span>'}<button class="plus" data-add="${p.id}" aria-label="${escH(p.name)} — savatchaga qoʻshish" ${ok?"":"disabled"}>+</button></div></div></article>`};
 function renderGrid(){
   const q=query.toLowerCase();
-  const list=P.filter(p=>(filter==="all"||META[p.id].cat===filter)&&(!q||(p.name+" "+META[p.id].kr).toLowerCase().includes(q)));
+  const list=P.filter(p=>(filter==="all"||(filter==="fav"?liked[p.id]:META[p.id].cat===filter))&&(!q||(p.name+" "+META[p.id].kr).toLowerCase().includes(q)));
   $("#cnt").textContent=list.length+" ta mahsulot";
   $("#grid").innerHTML=list.length?list.map(cardHTML).join(""):`<p class="empty">${!q&&filter!=="all"?CATS.find(c=>c.id===filter).name+" tez orada qoʻshiladi.":"Hech narsa topilmadi."}</p>`;
 }
@@ -486,7 +512,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 
 let cur=null,pq=1;
 function pvUpdate(){const p=byId(cur);$("#pvQ").textContent=pq;$("#pvTot").textContent=p.price>0?won(pq*p.price):"—"}
-function showProduct(id){const p=byId(id),m=META[id];cur=id;pq=1;
+function showProduct(id){const p=byId(id),m=META[id];cur=id;pq=1;$("#pvHeart").innerHTML=heartHTML(p,true);
   $("#pvTop").style.setProperty("--tint",m.tint);
   const imgs=(p.imgs&&p.imgs.length?p.imgs:[m.img]);
   $("#pvTrack").innerHTML=imgs.map((u,i)=>`<img src="${escH(u)}" alt="${escH(p.name)}${imgs.length>1?` — ${i+1}-rasm`:""}"${i?' loading="lazy"':' id="pvImg"'}>`).join("");

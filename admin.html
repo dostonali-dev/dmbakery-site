@@ -223,7 +223,7 @@ $("#orders").addEventListener("change",async e=>{const s=e.target.closest("selec
 
 const status=p=>p.price<=0?"Narxi qoʻyilmagan":!p.available?"Saytda “Tugagan”":p.stock===0?"Qolmadi — saytda “Tugagan”":p.stock!==null?`Sotuvda · ${p.stock} ta qoldi`:"Saytda sotuvda";
 function renderProducts(){
-  $("#prods").innerHTML=products.length?products.map(p=>`<div class="prod"><img src="${imgOf(p)}" alt=""><div><b>${esc(p.name)}</b><small class="${p.stock!==null&&p.stock<=3?"low":""}">${CATS[p.cat]||""} · ${status(p)}</small><button class="edit" data-edit="${p.id}">Tahrirlash</button></div>
+  $("#prods").innerHTML=products.length?products.map(p=>`<div class="prod"><img src="${imgOf(p)}" alt=""><div><b>${esc(p.name)}</b><small class="${p.stock!==null&&p.stock<=3?"low":""}">${CATS[p.cat]||""} · ${status(p)}${p.likes?` · ❤ ${p.likes}`:""}</small><button class="edit" data-edit="${p.id}">Tahrirlash</button></div>
     <label class="p"><span class="hint">Narx (₩)</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-price="${p.id}" value="${p.price}" aria-label="${esc(p.name)} narxi"></label>
     <label class="s"><span class="hint">Soni</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-stock="${p.id}" value="${p.stock??""}" placeholder="∞" aria-label="${esc(p.name)} soni"></label>
     <label class="sw"><input type="checkbox" role="switch" data-av="${p.id}" ${p.available?"checked":""}>${p.available?"Sotuvda":"Tugagan"}</label></div>`).join(""):`<p class="empty">Hozircha mahsulot yoʻq.</p>`;
