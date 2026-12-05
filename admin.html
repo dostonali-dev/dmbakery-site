@@ -80,7 +80,11 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);z-index:20;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .edit{border:0;background:none;color:var(--amber-d);font-weight:600;font-size:14px;padding:4px 0 0;display:block}
-.add{margin:14px 0 0}
+@media(max-width:480px){.ptools .wide{display:none}}
+.ptools{display:flex;gap:10px;margin-top:14px}.ptools input{flex:1;min-width:0}.ptools .add{flex:none;margin:0}
+.filters.sub{margin-top:-6px}.filters.sub button{min-height:32px;font-size:13px;background:var(--peach2);border-color:transparent}
+.filters.sub button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#fff}
+.pc{display:flex;align-items:center;gap:6px;margin:18px 0 8px;font-size:15px;font-weight:600;color:var(--mute)}.pc img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .layer{position:fixed;inset:0;z-index:30;background:#2d242066;display:flex;align-items:flex-end;justify-content:center}
 @media(min-width:700px){.layer{align-items:center}}
 .ed{width:min(520px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;padding:20px 22px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
@@ -148,7 +152,12 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 
     <section id="tProducts" hidden>
       <p class="hint" style="margin-top:16px"><b>Tahrirlash</b> — nomi, rasmi, kategoriyasi, taʼrifi. Narx yoki sonni oʻzgartirib, katakdan chiqing — oʻzi saqlanadi. Narxi 0 boʻlsa, saytda “Narxi tez orada” chiqadi. <b>Soni</b> — qolgan mahsulot: buyurtma tushsa oʻzi kamayadi, 0 boʻlsa saytda “Tugagan” chiqadi. Sonni hisoblamaslik uchun katakni boʻsh qoldiring.</p>
-      <button class="btn add" id="addProd">+ Yangi mahsulot</button>
+      <div class="ptools">
+        <input type="search" id="pq" placeholder="Qidirish…" aria-label="Mahsulot qidirish">
+        <button class="btn add" id="addProd">+ Yangi<span class="wide"> mahsulot</span></button>
+      </div>
+      <div class="filters" id="pcats" aria-label="Kategoriya"></div>
+      <div class="filters sub" id="pstat" aria-label="Holati"></div>
       <div class="prods" id="prods"></div>
     </section>
   </div>
@@ -222,12 +231,24 @@ $("#orders").addEventListener("change",async e=>{const s=e.target.closest("selec
   try{await api("/api/admin/orders/"+s.dataset.id,{status:s.value});const o=orders.find(x=>x.id==s.dataset.id);o.status=s.value;renderOrders();toast("#"+o.id+" — "+ST[o.status]);api("/api/admin/products").then(d=>{products=d.products;renderProducts()}).catch(()=>{})}catch(err){toast("Saqlab boʻlmadi");load()}});
 
 const status=p=>p.price<=0?"Narxi qoʻyilmagan":!p.available?"Saytda “Tugagan”":p.stock===0?"Qolmadi — saytda “Tugagan”":p.stock!==null?`Sotuvda · ${p.stock} ta qoldi`:"Saytda sotuvda";
-function renderProducts(){
-  $("#prods").innerHTML=products.length?products.map(p=>`<div class="prod"><img src="${imgOf(p)}" alt=""><div><b>${esc(p.name)}</b><small class="${p.stock!==null&&p.stock<=3?"low":""}">${CATS[p.cat]||""} · ${status(p)}${p.likes?` · ❤ ${p.likes}`:""}</small><button class="edit" data-edit="${p.id}">Tahrirlash</button></div>
+let pcat="all",pst="all",pq="";
+const PST={all:"Hammasi",on:"Sotuvda",off:"Tugagan",noprice:"Narxi yoʻq",low:"Kam qolgan"};
+const pstOk=p=>pst==="all"||(pst==="on"&&p.available&&p.price>0&&p.stock!==0)||(pst==="off"&&(!p.available||p.stock===0))||(pst==="noprice"&&p.price<=0)||(pst==="low"&&p.stock!==null&&p.stock<=3);
+function renderPFilters(){const base=products.filter(p=>!pq||(p.name+" "+(p.kr||"")).toLowerCase().includes(pq));
+  $("#pcats").innerHTML=[["all","Hammasi"],...Object.entries(CATS)].map(([k,v])=>{const n=base.filter(p=>k==="all"||p.cat===k).filter(pstOk).length;return `<button data-pc="${k}" aria-pressed="${pcat===k}">${v}<span class="n">${n}</span></button>`}).join("");
+  $("#pstat").innerHTML=Object.entries(PST).map(([k,v])=>{const n=base.filter(p=>pcat==="all"||p.cat===pcat).filter(p=>{const o=pst;pst=k;const r=pstOk(p);pst=o;return r}).length;return `<button data-ps="${k}" aria-pressed="${pst===k}">${v} ${n}</button>`}).join("")}
+$("#pcats").onclick=e=>{const b=e.target.closest("[data-pc]");if(!b)return;pcat=b.dataset.pc;renderProducts()};
+$("#pstat").onclick=e=>{const b=e.target.closest("[data-ps]");if(!b)return;pst=b.dataset.ps;renderProducts()};
+$("#pq").oninput=e=>{pq=e.target.value.trim().toLowerCase();renderProducts()};
+function renderProducts(){renderPFilters();
+  const vis=products.filter(p=>(pcat==="all"||p.cat===pcat)&&pstOk(p)&&(!pq||(p.name+" "+(p.kr||"")).toLowerCase().includes(pq)));
+  const groups=pcat==="all"?Object.keys(CATS).map(k=>[k,vis.filter(p=>p.cat===k)]).filter(g=>g[1].length):[[pcat,vis]];
+  $("#prods").innerHTML=vis.length?groups.map(([k,L])=>(pcat==="all"?`<div class="pc"><img src="${CATIMG[k]}" alt="">${CATS[k]} · ${L.length}</div>`:"")+L.map(rowHTML).join("")).join(""):`<p class="empty">${products.length?"Bu filtr boʻyicha mahsulot yoʻq.":"Hozircha mahsulot yoʻq."}</p>`;
+}
+const rowHTML=p=>`<div class="prod"><img src="${imgOf(p)}" alt=""><div><b>${esc(p.name)}</b><small class="${p.stock!==null&&p.stock<=3?"low":""}">${CATS[p.cat]||""} · ${status(p)}${p.likes?` · ❤ ${p.likes}`:""}</small><button class="edit" data-edit="${p.id}">Tahrirlash</button></div>
     <label class="p"><span class="hint">Narx (₩)</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-price="${p.id}" value="${p.price}" aria-label="${esc(p.name)} narxi"></label>
     <label class="s"><span class="hint">Soni</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-stock="${p.id}" value="${p.stock??""}" placeholder="∞" aria-label="${esc(p.name)} soni"></label>
-    <label class="sw"><input type="checkbox" role="switch" data-av="${p.id}" ${p.available?"checked":""}>${p.available?"Sotuvda":"Tugagan"}</label></div>`).join(""):`<p class="empty">Hozircha mahsulot yoʻq.</p>`;
-}
+    <label class="sw"><input type="checkbox" role="switch" data-av="${p.id}" ${p.available?"checked":""}>${p.available?"Sotuvda":"Tugagan"}</label></div>`;
 let edId=null,gal=[];
 const edF=$("#ed");
 edF.cat.innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
