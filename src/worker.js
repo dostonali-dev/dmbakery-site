@@ -17,6 +17,13 @@ const SEED = [
   { id: "ekler", name: "Ekler", price: 0, cat: "pishiriq", unit: "dona", kr: "에클레어", img: "/ekler.webp", tint: "#fdf0e0", desc: "Shakar kukuni sepilgan klassik ekler." },
   { id: "eklerchoco", name: "Ekler choco", price: 0, cat: "pishiriq", unit: "dona", kr: "초코 에클레어", img: "/eklerchoco.webp", tint: "#f1e2d8", desc: "Shokolad glazuri va oq shokolad chiziqlari bilan ekler." },
   { id: "trubochka", name: "Vafelniy trubochka", price: 0, cat: "pishiriq", unit: "dona", kr: "와플 트루보치카", img: "/trubochka.webp", tint: "#fbeadb", desc: "Qarsildoq vafli trubochka." },
+  // ichimliklar — narxini admin paneldan qo'ying
+  { id: "toplatte", name: "Maxim T.O.P Vanilla Latte", price: 0, cat: "ichimlik", unit: "dona", kr: "맥심 티오피 바닐라 라떼 275ml", img: "/d_toplatte.webp", tint: "#fbeccd", desc: "Espresso asosidagi vanilli latte, qulay alyumin shishada. Issiq yoki sovuq holda ichish mumkin. 275 ml, kofeinli." },
+  { id: "cokelime", name: "Coca-Cola Zero Lemon-Lime", price: 0, cat: "ichimlik", unit: "dona", kr: "코카콜라 제로 레몬라임", img: "/d_cokelime.webp", tint: "#f3f6dc", desc: "Shakarsiz Coca-Cola, limon va laym taʼmi bilan. Banka, sovuq holda ayniqsa mazali." },
+  { id: "spritecan", name: "Sprite Zero (banka)", price: 0, cat: "ichimlik", unit: "dona", kr: "스프라이트 제로 캔", img: "/d_spritecan.webp", tint: "#e3f3e2", desc: "Shakarsiz, limon-laym taʼmli gazli ichimlik. Banka." },
+  { id: "sprite500", name: "Sprite Zero 500 ml", price: 0, cat: "ichimlik", unit: "dona", kr: "스프라이트 제로 500ml", img: "/d_sprite500.webp", tint: "#e6f4e8", desc: "Shakarsiz, kaloriyasiz gazli ichimlik. 500 ml shisha." },
+  { id: "clicku", name: "Seoul Milk Click U kofe", price: 0, cat: "ichimlik", unit: "dona", kr: "서울우유 클릭유 커피 200mL", img: "/d_clicku.webp", tint: "#f1e6d6", desc: "Seoul Milk sutli kofe ichimligi, qutichada. 200 ml, kofeinli." },
+  { id: "cokezero", name: "Coca-Cola Zero (kofeinsiz)", price: 0, cat: "ichimlik", unit: "dona", kr: "코카콜라 제로 제로카페인", img: "/d_cokezero.webp", tint: "#f8e2dc", desc: "Shakarsiz va kofeinsiz Coca-Cola. Kechqurun ham bemalol ichish mumkin. Shisha." },
 ];
 const CATS = ["pishiriq", "tort", "salat", "kolbasa", "ichimlik"];
 const UNITS = ["dona", "quti", "kg", "litr", "porsiya"];
