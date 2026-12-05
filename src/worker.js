@@ -33,32 +33,39 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT, price INTEGER, available INTEGER, sort INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER, name TEXT, phone TEXT,
       address TEXT, note TEXT, items TEXT, total INTEGER, status TEXT)`);
+    try { this.sql.exec(`ALTER TABLE products ADD COLUMN stock INTEGER`); } catch {}
     this.sql.exec(`DELETE FROM products WHERE id = 'mix'`);
     SEED.forEach((p, i) =>
       this.sql.exec(`INSERT OR IGNORE INTO products (id, name, price, available, sort) VALUES (?, ?, ?, 1, ?)`, p.id, p.name, p.price, i));
   }
   products() {
-    return this.sql.exec(`SELECT id, name, price, available FROM products ORDER BY sort`).toArray()
-      .map((p) => ({ ...p, available: !!p.available }));
+    return this.sql.exec(`SELECT id, name, price, available, stock FROM products ORDER BY sort`).toArray()
+      .map((p) => ({ ...p, available: !!p.available, stock: p.stock ?? null }));
   }
   updateProduct(id, patch) {
     const cur = this.sql.exec(`SELECT * FROM products WHERE id = ?`, id).toArray()[0];
     if (!cur) return null;
     const price = Number.isInteger(patch.price) && patch.price >= 0 && patch.price < 1e7 ? patch.price : cur.price;
     const available = typeof patch.available === "boolean" ? (patch.available ? 1 : 0) : cur.available;
-    this.sql.exec(`UPDATE products SET price = ?, available = ? WHERE id = ?`, price, available, id);
-    return { id, name: cur.name, price, available: !!available };
+    let stock = cur.stock ?? null;
+    if ("stock" in patch) stock = patch.stock === null ? null : Number.isInteger(patch.stock) && patch.stock >= 0 && patch.stock < 1e6 ? patch.stock : stock;
+    this.sql.exec(`UPDATE products SET price = ?, available = ?, stock = ? WHERE id = ?`, price, available, stock, id);
+    return { id, name: cur.name, price, available: !!available, stock };
   }
   createOrder(o) {
     const byId = Object.fromEntries(this.products().map((p) => [p.id, p]));
     const unavailable = o.items.filter((i) => !byId[i.id] || !byId[i.id].available || !(byId[i.id].price > 0)).map((i) => i.id);
     if (unavailable.length) return { error: "unavailable", ids: unavailable };
+    const short = o.items.filter((i) => byId[i.id].stock !== null && i.qty > byId[i.id].stock)
+      .map((i) => ({ id: i.id, left: byId[i.id].stock }));
+    if (short.length) return { error: "stock", items: short };
     const items = o.items.map((i) => ({ id: i.id, name: byId[i.id].name, qty: i.qty, price: byId[i.id].price }));
     const total = items.reduce((a, i) => a + i.price * i.qty, 0);
     const created = Date.now();
     const id = this.sql.exec(
       `INSERT INTO orders (created, name, phone, address, note, items, total, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'new') RETURNING id`,
       created, o.name, o.phone, o.address, o.note, JSON.stringify(items), total).one().id;
+    for (const i of items) this.sql.exec(`UPDATE products SET stock = MAX(stock - ?, 0) WHERE id = ? AND stock IS NOT NULL`, i.qty, i.id);
     return { id, created, items, total };
   }
   orders(status) {
@@ -69,7 +76,14 @@ export class Store extends DurableObject {
   }
   setStatus(id, status) {
     if (!STATUSES.includes(status)) return false;
-    return this.sql.exec(`UPDATE orders SET status = ? WHERE id = ?`, status, id).rowsWritten > 0;
+    const cur = this.sql.exec(`SELECT status, items FROM orders WHERE id = ?`, id).toArray()[0];
+    if (!cur) return false;
+    // bekor qilinsa — qoldiq qaytadi; bekordan qaytarilsa — yana ayriladi
+    const sign = cur.status !== "cancelled" && status === "cancelled" ? 1 : cur.status === "cancelled" && status !== "cancelled" ? -1 : 0;
+    if (sign) for (const i of JSON.parse(cur.items))
+      this.sql.exec(`UPDATE products SET stock = MAX(stock + ?, 0) WHERE id = ? AND stock IS NOT NULL`, sign * i.qty, i.id);
+    this.sql.exec(`UPDATE orders SET status = ? WHERE id = ?`, status, id);
+    return true;
   }
 }
 

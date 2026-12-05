@@ -67,24 +67,26 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 .empty{text-align:center;color:var(--mute);padding:40px}
 /* products */
 .prods{display:grid;gap:10px;margin:16px 0 40px}
-.prod{display:grid;grid-template-columns:64px minmax(0,1fr) 140px auto;gap:14px;align-items:center;background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 6px 18px #2d24200a}
+.prod{display:grid;grid-template-columns:64px minmax(0,1fr) 130px 110px auto;gap:14px;align-items:center;background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 6px 18px #2d24200a}
 .prod img{width:64px;height:64px;border-radius:16px;object-fit:cover}
 .prod b{font-weight:600}.prod small{display:block;color:var(--mute);font-size:13px}
-.prod .p input{width:100%;padding:10px 12px;text-align:right;font-size:18px;font-weight:600}
+.prod .p input,.prod .s input{width:100%;padding:10px 12px;text-align:right;font-size:18px;font-weight:600}
 .sw{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
 .sw input{appearance:none;width:48px;height:28px;border-radius:14px;background:#ddd;position:relative;padding:0;border:0;cursor:pointer;transition:.2s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px #0003}
 .sw input:checked{background:#3aa76d}.sw input:checked::after{left:23px}
 .hint{color:var(--mute);font-size:14px;margin:0}
+.low{color:#c0392b!important;font-weight:600}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);z-index:20;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:700px){
   .stats{grid-template-columns:1fr 1fr}
   .ob{grid-template-columns:1fr}
-  .prod{grid-template-columns:56px minmax(0,1fr) auto;row-gap:12px}
+  .prod{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);row-gap:12px}
   .prod img{width:56px;height:56px}
   .prod>div{grid-column:2/-1}
-  .prod label.p{grid-column:1/3;grid-row:2}.prod .sw{grid-column:3;grid-row:2;align-self:end;min-height:48px}
+  .prod label.p{grid-column:1/3;grid-row:2}.prod label.s{grid-column:3;grid-row:2}
+  .prod .sw{grid-column:1/-1;grid-row:3;justify-self:end}
   .brand small{display:none}
 }
 </style>
@@ -123,7 +125,7 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
     </section>
 
     <section id="tProducts" hidden>
-      <p class="hint" style="margin-top:16px">Narxni oʻzgartirib, katakdan chiqing — oʻzi saqlanadi. Narxi 0 boʻlsa, saytda “Narxi tez orada” chiqadi va sotilmaydi.</p>
+      <p class="hint" style="margin-top:16px">Narx yoki sonni oʻzgartirib, katakdan chiqing — oʻzi saqlanadi. Narxi 0 boʻlsa, saytda “Narxi tez orada” chiqadi. <b>Soni</b> — qolgan mahsulot: buyurtma tushsa oʻzi kamayadi, 0 boʻlsa saytda “Tugagan” chiqadi. Sonni hisoblamaslik uchun katakni boʻsh qoldiring.</p>
       <div class="prods" id="prods"></div>
     </section>
   </div>
@@ -175,16 +177,19 @@ function renderOrders(){stats();
 }
 $("#filters").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;renderOrders()};
 $("#orders").addEventListener("change",async e=>{const s=e.target.closest("select");if(!s)return;
-  try{await api("/api/admin/orders/"+s.dataset.id,{status:s.value});const o=orders.find(x=>x.id==s.dataset.id);o.status=s.value;renderOrders();toast("#"+o.id+" — "+ST[o.status])}catch(err){toast("Saqlab boʻlmadi");load()}});
+  try{await api("/api/admin/orders/"+s.dataset.id,{status:s.value});const o=orders.find(x=>x.id==s.dataset.id);o.status=s.value;renderOrders();toast("#"+o.id+" — "+ST[o.status]);api("/api/admin/products").then(d=>{products=d.products;renderProducts()}).catch(()=>{})}catch(err){toast("Saqlab boʻlmadi");load()}});
 
+const status=p=>p.price<=0?"Narxi qoʻyilmagan":!p.available?"Saytda “Tugagan”":p.stock===0?"Qolmadi — saytda “Tugagan”":p.stock!==null?`Sotuvda · ${p.stock} ta qoldi`:"Saytda sotuvda";
 function renderProducts(){
-  $("#prods").innerHTML=products.map(p=>`<div class="prod"><img src="${IMG[p.id]||""}" alt=""><div><b>${esc(p.name)}</b><small>${p.price>0?(p.available?"Saytda sotuvda":"Saytda “Tugagan”"):"Narxi qoʻyilmagan"}</small></div>
+  $("#prods").innerHTML=products.map(p=>`<div class="prod"><img src="${IMG[p.id]||""}" alt=""><div><b>${esc(p.name)}</b><small class="${p.stock!==null&&p.stock<=3?"low":""}">${status(p)}</small></div>
     <label class="p"><span class="hint">Narx (₩)</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-price="${p.id}" value="${p.price}" aria-label="${esc(p.name)} narxi"></label>
+    <label class="s"><span class="hint">Soni</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-stock="${p.id}" value="${p.stock??""}" placeholder="∞" aria-label="${esc(p.name)} soni"></label>
     <label class="sw"><input type="checkbox" role="switch" data-av="${p.id}" ${p.available?"checked":""}>${p.available?"Sotuvda":"Tugagan"}</label></div>`).join("");
 }
-$("#prods").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.price)e.target.blur()});
+$("#prods").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.dataset.price||e.target.dataset.stock))e.target.blur()});
 $("#prods").addEventListener("change",async e=>{const t=e.target;let id,body;
   if(t.dataset.av){id=t.dataset.av;body={available:t.checked}}
+  else if(t.dataset.stock){id=t.dataset.stock;const raw=t.value.replace(/[^0-9]/g,"");body={stock:raw===""?null:parseInt(raw,10)}}
   else if(t.dataset.price){id=t.dataset.price;const v=parseInt(t.value.replace(/[^0-9]/g,""),10);if(isNaN(v)){toast("Raqam kiriting");renderProducts();return}body={price:v}}
   else return;
   try{const d=await api("/api/admin/products/"+id,body);products=products.map(p=>p.id===id?d.product:p);renderProducts();toast(d.product.name+" — saqlandi")}catch(err){toast("Saqlab boʻlmadi");load()}});
@@ -197,7 +202,7 @@ $("#refresh").onclick=()=>load(true);
 async function load(manual){try{const[a,b]=await Promise.all([api("/api/admin/orders"),api("/api/admin/products")]);
   const before=orders.length?Math.max(...orders.map(o=>o.id)):0;orders=a.orders;products=b.products;
   if(before&&orders.some(o=>o.id>before))toast("Yangi buyurtma keldi!");else if(manual)toast("Yangilandi");
-  renderOrders();if(!document.activeElement||!document.activeElement.dataset.price)renderProducts()}catch(err){if(err.message!=="401"&&manual)toast("Serverga ulanib boʻlmadi")}}
+  renderOrders();if(!document.activeElement||!(document.activeElement.dataset.price||document.activeElement.dataset.stock))renderProducts()}catch(err){if(err.message!=="401"&&manual)toast("Serverga ulanib boʻlmadi")}}
 function start(){$("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=$("#logout").hidden=false;load();clearInterval(timer);timer=setInterval(load,30000)}
 if(key)api("/api/admin/ping").then(start).catch(()=>{});
 }

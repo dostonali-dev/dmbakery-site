@@ -87,6 +87,13 @@ h1,h2,h3{margin:0;font-weight:500;line-height:1.1;text-wrap:balance}
 .card.off{cursor:default}.card.off .ph img{filter:grayscale(.85);opacity:.55}
 .card.off .plus,.plus:disabled{background:#e6dfda;box-shadow:none;cursor:not-allowed}
 .sold{position:absolute;top:20px;left:20px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.sold.few{background:#c0392b}
+/* fly to basket */
+.fly{position:fixed;z-index:80;pointer-events:none;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 10px 24px #2d242040;will-change:transform,opacity}
+.fly img{width:100%;height:100%;object-fit:cover}
+.puff{position:fixed;z-index:81;pointer-events:none;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--amber)}
+.plus.pop{animation:pop .45s}@keyframes pop{30%{transform:scale(.82)}60%{transform:scale(1.15)}}
+.icon.catch{animation:catch .55s}@keyframes catch{25%{transform:scale(1.18) rotate(-8deg)}55%{transform:scale(.94) rotate(5deg)}}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:30px}
 
 /* info + order */
@@ -323,7 +330,8 @@ const META={
   trubochka:{cat:"trubochka",unit:"dona",kr:"와플 트루보치카",img:"trubochka.webp",tint:"#fbeadb",chips:ONE,desc:"Qarsildoq vafli trubochka."}
 };
 let P=Object.keys(META).map(id=>({id,name:{qulupnay:"Qulupnay",shokolad:"Shokolad",pistachio:"Dubai pistachio",klassik:"Klassik",rogalik:"Rogalik",bulochka:"Bulochka",ekler:"Ekler",eklerchoco:"Ekler choco",trubochka:"Vafelniy trubochka"}[id],price:{qulupnay:4900,shokolad:5200,pistachio:6900,klassik:4900}[id]||0,available:true}));
-const sellable=p=>p&&p.available&&p.price>0;
+const sellable=p=>p&&p.available&&p.price>0&&(p.stock==null||p.stock>0);
+const maxQ=p=>p&&p.stock!=null?Math.min(99,p.stock):99;
 const $=s=>document.querySelector(s);
 const won=n=>"₩"+n.toLocaleString("ko-KR");
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -338,9 +346,9 @@ function renderCats(){
   $("#cats").innerHTML=`<button class="cat" data-c="all" aria-pressed="${filter==="all"}"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>Hammasi</button>`+
     CATS.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${filter===c.id}"><span class="dot"><img src="${c.img}" alt=""></span>${c.name}</button>`).join("");
 }
-const cardHTML=p=>{const m=META[p.id],ok=sellable(p);return `<article class="card${p.available?"":" off"}" data-id="${p.id}" style="--tint:${m.tint}" tabindex="0" aria-label="${escH(p.name)}">
+const cardHTML=p=>{const m=META[p.id],ok=sellable(p);return `<article class="card${ok||p.price<=0?"":" off"}" data-id="${p.id}" style="--tint:${m.tint}" tabindex="0" aria-label="${escH(p.name)}">
     <div class="ph"><img src="${m.img}" alt="${escH(p.name)}" width="480" height="480" loading="lazy"></div>
-    ${p.available?"":'<span class="sold">Tugagan</span>'}
+    ${sellable(p)||p.price<=0?(p.stock!=null&&p.stock<=5&&p.stock>0?`<span class="sold few">${p.stock} ta qoldi</span>`:""):'<span class="sold">Tugagan</span>'}
     <div class="body"><h3>${escH(p.name)}</h3><span class="kr">${m.kr}</span>
     <div class="row">${p.price>0?`<span class="price">${won(p.price)}</span>`:'<span class="soon">Narxi tez orada</span>'}<button class="plus" data-add="${p.id}" aria-label="${escH(p.name)} — savatchaga qoʻshish" ${ok?"":"disabled"}>+</button></div></div></article>`};
 function renderGrid(){
@@ -355,7 +363,20 @@ $("#qbtn").onclick=()=>{$("#q").focus();document.getElementById("menu").scrollIn
 
 let tt;function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),2200)}
 function badge(b){const n=Object.entries(cart).reduce((a,[k,v])=>a+(byId(k)?v:0),0);const el=$("#badge");el.textContent=n||"";el.dataset.n=n;if(b){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
-function addToCart(id,q){const p=byId(id);if(!sellable(p))return;cart[id]=clamp((cart[id]||0)+q,0,99);save();badge(true);toast(`Savatchaga ${q} ${META[id].unit} «${p.name}» qoʻshildi`)}
+function flyToCart(from,id){const cartEl=$("#openCart");if(!from||!cartEl||matchMedia("(prefers-reduced-motion: reduce)").matches){badge(true);return}
+  const a=from.getBoundingClientRect(),b=cartEl.getBoundingClientRect();
+  const x0=a.left+a.width/2,y0=a.top+a.height/2,x1=b.left+b.width/2,y1=b.top+b.height/2;
+  const el=document.createElement("div");el.className="fly";el.innerHTML=`<img src="${META[id].img}" alt="">`;el.style.left=x0+"px";el.style.top=y0+"px";document.body.appendChild(el);
+  const dx=x1-x0,dy=y1-y0,H=Math.max(90,Math.abs(dx)*.25),N=24,frames=[];
+  for(let i=0;i<=N;i++){const t=i/N,x=dx*t,y=dy*t-H*4*t*(1-t),s=1-.7*t,r=t*300;
+    frames.push({transform:`translate(${x}px,${y}px) scale(${i===0?.4:s}) rotate(${r}deg)`,opacity:t>.92?0:1})}
+  const anim=el.animate(frames,{duration:800,easing:"cubic-bezier(.5,0,.6,1)"});
+  anim.onfinish=()=>{el.remove();cartEl.classList.remove("catch");void cartEl.offsetWidth;cartEl.classList.add("catch");badge(true);
+    for(let k=0;k<8;k++){const d=document.createElement("i");d.className="puff";d.style.left=x1+"px";d.style.top=y1+"px";document.body.appendChild(d);
+      const ang=k/8*Math.PI*2,R=26+Math.random()*10;d.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(ang)*R}px,${Math.sin(ang)*R}px) scale(.2)`,opacity:0}],{duration:450,easing:"ease-out"}).onfinish=()=>d.remove()}}}
+function addToCart(id,q,from){const p=byId(id);if(!sellable(p))return;
+  const have=cart[id]||0,mq=maxQ(p);if(have>=mq){toast(`Kechirasiz, «${p.name}» faqat ${mq} ta qoldi`);return}
+  q=Math.min(q,mq-have);cart[id]=have+q;save();if(from)flyToCart(from,id);else badge(true);toast(`Savatchaga ${q} ${META[id].unit} «${p.name}» qoʻshildi`)}
 
 let lastFocus=null;
 function open(id){lastFocus=document.activeElement;document.querySelectorAll(".layer").forEach(l=>l.hidden=true);const l=$(id);l.hidden=false;document.body.style.overflow="hidden";const f=l.querySelector("button");f&&f.focus()}
@@ -369,14 +390,14 @@ function pvUpdate(){const p=byId(cur);$("#pvQ").textContent=pq;$("#pvTot").textC
 function showProduct(id){const p=byId(id),m=META[id];cur=id;pq=1;
   $("#pvTop").style.setProperty("--tint",m.tint);$("#pvImg").src=m.img;$("#pvImg").alt=p.name;
   $("#pvCat").textContent=CATS.find(c=>c.id===m.cat).name;$("#pvName").textContent=p.name;$("#pvKr").textContent=m.kr;$("#pvDesc").textContent=m.desc;
-  const pe=$("#pvPrice");pe.className="pv-price"+(p.price>0?"":" soon");pe.textContent=p.price>0?won(p.price)+" / "+m.unit:"Narxi tez orada eʼlon qilinadi";
+  const pe=$("#pvPrice");pe.className="pv-price"+(p.price>0?"":" soon");pe.textContent=p.price>0?won(p.price)+" / "+m.unit+(p.stock!=null&&p.stock>0&&p.stock<=5?` · faqat ${p.stock} ta qoldi`:""):"Narxi tez orada eʼlon qilinadi";
   $("#pvChips").innerHTML=m.chips.map(([b,t])=>`<div class="chip"><b>${b}</b>${t}</div>`).join("");
-  const ok=sellable(p);$("#pvAdd").disabled=!ok;$("#pvAdd").textContent=!p.available?"Hozircha tugagan":p.price>0?"Savatchaga":"Tez orada";
+  const ok=sellable(p);$("#pvAdd").disabled=!ok;$("#pvAdd").textContent=p.price<=0?"Tez orada":ok?"Savatchaga":"Hozircha tugagan";
   const rel=P.filter(x=>x.id!==id).sort((a,b)=>(META[b.id].cat===m.cat)-(META[a.id].cat===m.cat)).slice(0,4);
   $("#rel").innerHTML=rel.map(cardHTML).join("");pvUpdate();
   document.title=p.name+" — DM Bakery"}
-document.querySelectorAll("#pv [data-q]").forEach(b=>b.onclick=()=>{pq=clamp(pq+ +b.dataset.q,1,99);pvUpdate()});
-$("#pvAdd").onclick=()=>addToCart(cur,pq);
+document.querySelectorAll("#pv [data-q]").forEach(b=>b.onclick=()=>{pq=clamp(pq+ +b.dataset.q,1,Math.max(1,maxQ(byId(cur))));pvUpdate()});
+$("#pvAdd").onclick=()=>addToCart(cur,pq,$("#pvImg"));
 $("#back").onclick=()=>{if(fromHome)history.back();else location.hash=""};
 let fromHome=false,homeY=0;
 function route(){const h=location.hash.slice(1),id=h.startsWith("p-")?h.slice(2):"";
@@ -384,22 +405,22 @@ function route(){const h=location.hash.slice(1),id=h.startsWith("p-")?h.slice(2)
   else if(!$("#home").hidden){/* in-page anchor */}
   else{$("#pv").hidden=true;$("#home").hidden=false;document.title="DM Bakery — Oreshka";fromHome=false;scrollTo(0,homeY)}}
 addEventListener("hashchange",route);
-["#grid","#rel"].forEach(g=>{$(g).addEventListener("click",e=>{const add=e.target.closest("[data-add]");if(add){e.stopPropagation();addToCart(add.dataset.add,1);return}
+["#grid","#rel"].forEach(g=>{$(g).addEventListener("click",e=>{const add=e.target.closest("[data-add]");if(add){e.stopPropagation();add.classList.remove("pop");void add.offsetWidth;add.classList.add("pop");addToCart(add.dataset.add,1,add);return}
   const c=e.target.closest(".card");if(c)location.hash="p-"+c.dataset.id});
   $(g).addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("card"))location.hash="p-"+e.target.dataset.id})});
 
 function cartIds(){return Object.keys(cart).filter(k=>cart[k]>0&&byId(k))}
 function renderCart(){
   const ids=cartIds();
-  $("#items").innerHTML=ids.length?ids.map(k=>{const p=byId(k),q=cart[k];return `<div class="it"><img src="${META[k].img}" alt=""><div><b>${escH(p.name)}</b><br><small>${won(p.price)} / ${META[k].unit}${sellable(p)?"":" · <b style='color:#c0392b'>tugagan</b>"}</small></div><span class="lt">${won(p.price*q)}</span>
+  $("#items").innerHTML=ids.length?ids.map(k=>{const p=byId(k),q=cart[k];return `<div class="it"><img src="${META[k].img}" alt=""><div><b>${escH(p.name)}</b><br><small>${won(p.price)} / ${META[k].unit}${!sellable(p)?" · <b style='color:#c0392b'>tugagan</b>":q>maxQ(p)?` · <b style='color:#c0392b'>faqat ${maxQ(p)} ta qoldi</b>`:""}</small></div><span class="lt">${won(p.price*q)}</span>
     <div class="mini"><button data-k="${k}" data-d="-1" aria-label="Kamaytirish">−</button><output>${q}</output><button data-k="${k}" data-d="1" aria-label="Koʻpaytirish">+</button></div><button class="del" data-del="${k}">Olib tashlash</button></div>`}).join(""):`<p class="nothing">Savatcha hozircha boʻsh.<br>Oreshkalardan tanlang.</p>`;
   const tot=ids.reduce((a,k)=>a+byId(k).price*cart[k],0);
   $("#total").textContent=won(tot);
-  $("#checkout").disabled=!ids.length||ids.some(k=>!sellable(byId(k)));
+  $("#checkout").disabled=!ids.length||ids.some(k=>!sellable(byId(k))||cart[k]>maxQ(byId(k)));
   $("#fallback").hidden=true;$("#oform").hidden=true;$("#checkout").hidden=false;
 }
 $("#items").onclick=e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.del!==undefined)delete cart[b.dataset.del];else{const k=b.dataset.k;cart[k]=clamp((cart[k]||0)+ +b.dataset.d,0,99);if(!cart[k])delete cart[k]}
+  if(b.dataset.del!==undefined)delete cart[b.dataset.del];else{const k=b.dataset.k;const nq=(cart[k]||0)+ +b.dataset.d,mq=maxQ(byId(k));if(nq>mq){toast(`Faqat ${mq} ta qoldi`);return}cart[k]=clamp(nq,0,99);if(!cart[k])delete cart[k]}
   save();badge();renderCart()};
 $("#openCart").onclick=()=>{renderCart();open("#cartL")};
 $("#checkout").onclick=()=>{$("#checkout").hidden=true;$("#oform").hidden=false;$("#oform").name.focus()};
@@ -414,6 +435,8 @@ $("#oform").addEventListener("submit",async e=>{e.preventDefault();const F=e.tar
   let r=null;try{const res=await fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...f,items:cartIds().map(k=>({id:k,qty:cart[k]}))})});r=await res.json()}catch(err){}
   b.disabled=false;b.textContent="Buyurtmani yuborish";
   if(r&&r.ok){finish(r.id);return}
+  if(r&&r.error==="stock"){await loadProducts();r.items.forEach(i=>{if(i.left>0)cart[i.id]=i.left;else delete cart[i.id]});save();badge();renderCart();$("#checkout").hidden=true;F.hidden=false;
+    $("#ferr").textContent="Kechirasiz, ayrim mahsulotlardan kamroq qolgan ekan — savatcha moslandi. Tekshirib, qayta yuboring.";return}
   if(r&&r.error==="unavailable"){await loadProducts();renderCart();$("#checkout").hidden=true;F.hidden=false;
     $("#ferr").textContent="Kechirasiz, "+r.ids.map(i=>byId(i)?byId(i).name:i).join(", ")+" hozircha tugagan. Savatchadan olib tashlang.";return}
   $("#otext").textContent=orderText(f);F.hidden=true;$("#fallback").hidden=false});
