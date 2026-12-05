@@ -215,9 +215,13 @@ label span{font-weight:400;color:var(--mute)}
 .remember{display:flex;align-items:center;gap:8px;font-weight:400;color:var(--mute)}
 .remember input{width:18px;height:18px;accent-color:var(--amber)}
 /* my orders */
-.my-h{padding:22px 24px 6px 76px;min-height:76px;display:flex;align-items:center}.my-h h2{font-size:26px}
-.my-f{display:flex;gap:8px;padding:6px 24px 12px}.my-f input{flex:1}
-.my-list{padding:0 24px 24px;display:grid;gap:10px}
+.my{padding:8px 0 40px;min-height:70vh}
+.my-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:end;padding:clamp(22px,4vw,36px);border-radius:28px;background:linear-gradient(135deg,var(--peach2),var(--peach));margin-bottom:18px}
+.my-hero h1{font-size:clamp(28px,4.5vw,42px);letter-spacing:-.02em}.my-hero p{color:#6d5d54;margin:8px 0 0}
+.my-f{display:flex;gap:8px}.my-f input{flex:1;background:#fff}.my-f .btn{min-height:50px;padding:0 20px}
+.my-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.my-list .nothing{grid-column:1/-1}
+@media(max-width:640px){.my-hero{grid-template-columns:1fr}.my-list{grid-template-columns:1fr}}
 .mo{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 4px 14px #2d24200d}
 .mo-h{display:flex;align-items:center;gap:10px}.mo-h b{font-size:17px}.mo-h time{color:var(--mute);font-size:13px;margin-inline-end:auto}
 .st{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
@@ -330,6 +334,16 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
   <div class="sec-h"><h2>Sizga yoqishi mumkin</h2></div>
   <div class="grid" id="rel"></div>
  </section>
+
+ <!-- my orders page -->
+ <section id="my" class="my" hidden aria-labelledby="myT">
+  <button class="back" id="myBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Orqaga</button>
+  <div class="my-hero">
+   <div><h1 id="myT">Mening buyurtmalarim</h1><p>Buyurtma bergan telefon raqamingizni kiriting — holatini shu yerda kuzatasiz.</p></div>
+   <form class="my-f" id="myForm"><input name="phone" inputmode="tel" placeholder="010-1234-5678" aria-label="Telefon raqami" autocomplete="tel"><button class="btn">Koʻrish</button></form>
+  </div>
+  <div class="my-list" id="myList"></div>
+ </section>
 </main>
 <footer>© DM Bakery · Halal bakery · 010-3943-2233</footer>
 
@@ -362,15 +376,6 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
       <div id="fallback" hidden class="cart-f" style="padding:0"><p class="note"><b>Onlayn yuborib boʻlmadi.</b> Matnni nusxalab, 010-3943-2233 raqamiga yuboring.</p><pre id="otext"></pre><button class="btn ghost" type="button" id="copy">Matnni nusxalash</button><button class="btn" type="button" id="done">Tayyor</button></div>
       <button class="btn" id="checkout">Buyurtma berish</button>
     </div>
-  </div>
-</div>
-
-<div class="layer" id="myL" hidden>
-  <div class="sheet cart" role="dialog" aria-modal="true" aria-labelledby="myT">
-    <button class="x" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="my-h"><h2 id="myT">Mening buyurtmalarim</h2></div>
-    <form class="my-f" id="myForm"><input name="phone" inputmode="tel" placeholder="Telefon: 010-1234-5678" aria-label="Telefon raqami" autocomplete="tel"><button class="btn" style="min-height:48px;padding:0 18px">Koʻrish</button></form>
-    <div class="my-list" id="myList"><p class="nothing">Buyurtma bergan telefon raqamingizni kiriting.</p></div>
   </div>
 </div>
 
@@ -498,9 +503,12 @@ $("#pvPrev").onclick=()=>slide(-1);$("#pvNext").onclick=()=>slide(1);
 $("#back").onclick=()=>{if(fromHome)history.back();else location.hash=""};
 let fromHome=false,homeY=0;
 function route(){const h=location.hash.slice(1),id=h.startsWith("p-")?h.slice(2):"";
-  if(id&&byId(id)){if(!$("#home").hidden){homeY=scrollY;fromHome=true}$("#home").hidden=true;$("#pv").hidden=false;showProduct(id);scrollTo(0,0)}
+  const leaveHome=()=>{if(!$("#home").hidden){homeY=scrollY;fromHome=true}$("#home").hidden=true};
+  if(id&&byId(id)){leaveHome();$("#my").hidden=true;$("#pv").hidden=false;showProduct(id);scrollTo(0,0)}
+  else if(h==="buyurtmalar"){leaveHome();$("#pv").hidden=true;$("#my").hidden=false;document.title="Mening buyurtmalarim — DM Bakery";scrollTo(0,0);myOpen()}
   else if(!$("#home").hidden){/* in-page anchor */}
-  else{$("#pv").hidden=true;$("#home").hidden=false;document.title="DM Bakery — Oreshka";fromHome=false;scrollTo(0,homeY)}}
+  else{$("#pv").hidden=true;$("#my").hidden=true;$("#home").hidden=false;document.title="DM Bakery — Oreshka";fromHome=false;scrollTo(0,homeY)}}
+$("#myBack").onclick=()=>{if(fromHome)history.back();else location.hash=""};
 addEventListener("hashchange",route);
 ["#grid","#rel"].forEach(g=>{$(g).addEventListener("click",e=>{const add=e.target.closest("[data-add]");if(add){e.stopPropagation();add.classList.remove("pop");void add.offsetWidth;add.classList.add("pop");addToCart(add.dataset.add,1,add);return}
   const c=e.target.closest(".card");if(c)location.hash="p-"+c.dataset.id});
@@ -573,8 +581,9 @@ async function myLoad(phone){const L=$("#myList");L.innerHTML='<p class="nothing
       ${o.status!=="cancelled"?`<div class="steps">${[1,2,3].map(k=>`<i class="${STI[o.status]>=k?"on":""}"></i>`).join("")}</div>`:""}
       <ul>${o.items.map(i=>`<li>${escH(i.name)} × ${i.qty}</li>`).join("")}</ul><div class="t"><span>Jami</span><span>${won(o.total)}</span></div></article>`).join(""):'<p class="nothing">Bu raqam bilan buyurtma topilmadi.</p>'}
   catch(e){L.innerHTML='<p class="nothing">Serverga ulanib boʻlmadi. Keyinroq urinib koʻring.</p>'}}
-$("#byeMy").onclick=()=>$("#openMy").click();
-$("#openMy").onclick=()=>{const me=loadMe(),F=$("#myForm");open("#myL");if(me&&me.phone){F.phone.value=me.phone;myLoad(me.phone)}else F.phone.focus()};
+function myOpen(){const me=loadMe(),F=$("#myForm");if(me&&me.phone){F.phone.value=me.phone;myLoad(me.phone)}else{$("#myList").innerHTML='<p class="nothing">Telefon raqamingizni kiriting.</p>';F.phone.focus()}}
+$("#byeMy").onclick=()=>{closeAll();location.hash="buyurtmalar"};
+$("#openMy").onclick=()=>{closeAll();if(location.hash==="#buyurtmalar")myOpen();else location.hash="buyurtmalar"};
 $("#myForm").addEventListener("submit",e=>{e.preventDefault();const v=e.target.phone.value.trim();if(v)myLoad(v)});
 $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#otext").textContent);toast("Buyurtma matni nusxalandi")}catch(e){toast("Matnni belgilab, qoʻlda nusxalang")}};
 
