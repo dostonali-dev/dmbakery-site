@@ -32,7 +32,10 @@ h1,h2,h3{margin:0;font-weight:500;line-height:1.1;text-wrap:balance}
 .top{position:sticky;top:0;z-index:20;background:#fbf8f6e6;backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top)}
 .bar{display:flex;align-items:center;gap:12px;min-height:64px}
 .brand{font-weight:600;font-size:24px;text-decoration:none;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
-.brand span{color:var(--amber)}
+.brand{display:flex;flex-direction:column;line-height:1.05}
+.brand .bn span{color:var(--amber)}
+.where{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;font-weight:500;letter-spacing:.01em;color:var(--mute)}
+.where svg{width:12px;height:12px;color:var(--amber)}
 .bar .icon+.icon{margin-inline-start:-2px}
 .loc{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);margin-inline-end:auto}
 .loc svg{width:16px;height:16px;color:var(--ink)}
@@ -270,7 +273,7 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
 
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#top">DM <span>Bakery</span></a>
+    <a class="brand" href="#top"><span class="bn">DM <span>Bakery</span></span><span class="where"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Gyeongsan-si, South Korea</span></a>
     <span class="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Halal · Oilaviy bakery</span>
     <button class="icon" id="openMy" aria-label="Mening buyurtmalarim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>
     <button class="icon" id="openCart" aria-label="Savatcha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg><span class="badge" id="badge"></span></button>
