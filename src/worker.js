@@ -17,6 +17,15 @@ const SEED = [
   { id: "ekler", name: "Ekler", price: 0, cat: "pishiriq", unit: "dona", kr: "에클레어", img: "/ekler.webp", tint: "#fdf0e0", desc: "Shakar kukuni sepilgan klassik ekler." },
   { id: "eklerchoco", name: "Ekler choco", price: 0, cat: "pishiriq", unit: "dona", kr: "초코 에클레어", img: "/eklerchoco.webp", tint: "#f1e2d8", desc: "Shokolad glazuri va oq shokolad chiziqlari bilan ekler." },
   { id: "trubochka", name: "Vafelniy trubochka", price: 0, cat: "pishiriq", unit: "dona", kr: "와플 트루보치카", img: "/trubochka.webp", tint: "#fbeadb", desc: "Qarsildoq vafli trubochka." },
+  // kolbasalar — narxini admin paneldan qo'ying
+  { id: "finskaya", name: "Салями «Финская» 500 g", price: 0, cat: "kolbasa", unit: "dona", kr: "핀란드 살라미 500g", img: "/k_finskaya.webp", tint: "#f8e1dc", desc: "Yarim dudlangan salyami, toʻrli qobiqda. Nonushta va buterbrod uchun. 500 g." },
+  { id: "doktorskaya", name: "Докторская 1 kg", price: 0, cat: "kolbasa", unit: "dona", kr: "독토르스카야 소시지 1kg", img: "/k_doktorskaya.webp", tint: "#f6e9e4", desc: "Lazzat Food. Qaynatilgan, yumshoq kolbasa, oliy nav. 1 kg." },
+  { id: "servklassik", name: "Сервелат «Классический» 800 g", price: 0, cat: "kolbasa", unit: "dona", kr: "세르벨라트 클래식 800g", img: "/k_servklassik.webp", tint: "#f9e4d8", desc: "Lazzat Food. Klassik servelat, qadoqda halal belgisi bor. 800 g." },
+  { id: "osobaya", name: "Салями «Особая» 500 g", price: 0, cat: "kolbasa", unit: "dona", kr: "살라미 오소바야 500g", img: "/k_osobaya.webp", tint: "#f8e3dc", desc: "Lazzat Food. Yarim dudlangan salyami, qadoqda halal belgisi bor. 500 g." },
+  { id: "servelat", name: "Сервелат 500 g", price: 0, cat: "kolbasa", unit: "dona", kr: "세르벨라트 500g", img: "/k_servelat.webp", tint: "#f4e2da", desc: "Lazzat Food. Mazali servelat — buterbrod va dasturxon uchun. 500 g." },
+  { id: "ohotnichi", name: "Охотничьи колбаски", price: 0, cat: "kolbasa", unit: "dona", kr: "사냥꾼 소시지", img: "/k_ohotnichi.webp", tint: "#f3e3d8", desc: "Lazzat Food. Yarim dudlangan ovchi kolbaschalari, vakuum qadoqda. Qadoqda halal va HACCP belgilari bor." },
+  { id: "armavir", name: "Армавирская 800 g", price: 14000, cat: "kolbasa", unit: "dona", kr: "아르마비르스카야 800g", img: "/k_armavir.webp", tint: "#f8e4da", desc: "Dudlangan Armavir kolbasasi, ip bilan bogʻlangan. 800 g." },
+  { id: "registon", name: "Регистон 800 g", price: 0, cat: "kolbasa", unit: "dona", kr: "레기스톤 800g", img: "/k_registon.webp", tint: "#f9e1d8", desc: "Lazzat Food. Sharqona naqshli qadoqdagi mashhur kolbasa. 800 g." },
   // ichimliklar — narxini admin paneldan qo'ying
   { id: "toplatte", name: "Maxim T.O.P Vanilla Latte", price: 0, cat: "ichimlik", unit: "dona", kr: "맥심 티오피 바닐라 라떼 275ml", img: "/d_toplatte.webp", tint: "#fbeccd", desc: "Espresso asosidagi vanilli latte, qulay alyumin shishada. Issiq yoki sovuq holda ichish mumkin. 275 ml, kofeinli." },
   { id: "cokelime", name: "Coca-Cola Zero Lemon-Lime", price: 0, cat: "ichimlik", unit: "dona", kr: "코카콜라 제로 레몬라임", img: "/d_cokelime.webp", tint: "#f3f6dc", desc: "Shakarsiz Coca-Cola, limon va laym taʼmi bilan. Banka, sovuq holda ayniqsa mazali." },
