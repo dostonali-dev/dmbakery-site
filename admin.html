@@ -81,6 +81,12 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .edit{border:0;background:none;color:var(--amber-d);font-weight:600;font-size:14px;padding:4px 0 0;display:block}
 @media(max-width:480px){.ptools .wide{display:none}}
+.fbox{display:grid;gap:8px;margin:14px 0 4px;padding:10px;background:#fff;border-radius:20px;box-shadow:0 6px 18px #2d24200d}
+.fbox input{border:0;background:var(--bg)}
+.fsel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:8px}
+.fsel select{min-height:46px;width:100%;font-size:14px;border:0;background:var(--peach2);border-radius:14px;padding:0 10px}
+.fsel select.on{background:var(--amber);color:#fff}
+.fsel .add{min-height:46px;padding:0;font-size:24px;border-radius:14px}
 .ptools{display:flex;gap:10px;margin-top:14px}.ptools input{flex:1;min-width:0}.ptools .add{flex:none;margin:0}
 .filters.sub{margin-top:-6px}.filters.sub button{min-height:32px;font-size:13px;background:var(--peach2);border-color:transparent}
 .filters.sub button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#fff}
@@ -186,12 +192,14 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <section id="vProducts" class="view" hidden>
       <div class="vh"><a class="back" href="#">‹ Menyu</a><h2>Mahsulotlar</h2></div>
       <p class="hint"><b>Tahrirlash</b> — nomi, rasmi, kategoriyasi, chegirma. Narx yoki sonni oʻzgartirib, katakdan chiqing — oʻzi saqlanadi. <b>Soni</b> boʻsh = cheklanmagan.</p>
-      <div class="ptools">
-        <input type="search" id="pq" placeholder="Qidirish…" aria-label="Mahsulot qidirish">
-        <a class="btn add" href="#kiritish">+ Yangi<span class="wide"> mahsulot</span></a>
+      <div class="fbox">
+        <input type="search" id="pq" placeholder="🔍 Mahsulot qidirish…" aria-label="Mahsulot qidirish">
+        <div class="fsel">
+          <select id="pcats" aria-label="Kategoriya"></select>
+          <select id="pstat" aria-label="Holati"></select>
+          <a class="btn add" href="#kiritish" aria-label="Yangi mahsulot">+</a>
+        </div>
       </div>
-      <div class="filters" id="pcats" aria-label="Kategoriya"></div>
-      <div class="filters sub" id="pstat" aria-label="Holati"></div>
       <div class="prods" id="prods"></div>
     </section>
 
@@ -294,10 +302,11 @@ let pcat="all",pst="all",pq="";
 const PST={all:"Hammasi",on:"Sotuvda",off:"Tugagan",noprice:"Narxi yoʻq",low:"Kam qolgan"};
 const pstOk=p=>pst==="all"||(pst==="on"&&p.available&&p.price>0&&p.stock!==0)||(pst==="off"&&(!p.available||p.stock===0))||(pst==="noprice"&&p.price<=0)||(pst==="low"&&p.stock!==null&&p.stock<=3);
 function renderPFilters(){const base=products.filter(p=>!pq||(p.name+" "+(p.kr||"")).toLowerCase().includes(pq));
-  $("#pcats").innerHTML=[["all","Hammasi"],...Object.entries(CATS)].map(([k,v])=>{const n=base.filter(p=>k==="all"||p.cat===k).filter(pstOk).length;return `<button data-pc="${k}" aria-pressed="${pcat===k}">${v}<span class="n">${n}</span></button>`}).join("");
-  $("#pstat").innerHTML=Object.entries(PST).map(([k,v])=>{const n=base.filter(p=>pcat==="all"||p.cat===pcat).filter(p=>{const o=pst;pst=k;const r=pstOk(p);pst=o;return r}).length;return `<button data-ps="${k}" aria-pressed="${pst===k}">${v} ${n}</button>`}).join("")}
-$("#pcats").onclick=e=>{const b=e.target.closest("[data-pc]");if(!b)return;pcat=b.dataset.pc;renderProducts()};
-$("#pstat").onclick=e=>{const b=e.target.closest("[data-ps]");if(!b)return;pst=b.dataset.ps;renderProducts()};
+  $("#pcats").innerHTML=[["all","Hammasi"],...Object.entries(CATS)].map(([k,v])=>{const n=base.filter(p=>k==="all"||p.cat===k).filter(pstOk).length;return `<option value="${k}" ${pcat===k?"selected":""}>${v} (${n})</option>`}).join("");
+  $("#pstat").innerHTML=Object.entries(PST).map(([k,v])=>{const n=base.filter(p=>pcat==="all"||p.cat===pcat).filter(p=>{const o=pst;pst=k;const r=pstOk(p);pst=o;return r}).length;return `<option value="${k}" ${pst===k?"selected":""}>${k==="all"?"Holat: barchasi":v} (${n})</option>`}).join("");
+  $("#pcats").classList.toggle("on",pcat!=="all");$("#pstat").classList.toggle("on",pst!=="all")}
+$("#pcats").onchange=e=>{pcat=e.target.value;renderProducts()};
+$("#pstat").onchange=e=>{pst=e.target.value;renderProducts()};
 $("#pq").oninput=e=>{pq=e.target.value.trim().toLowerCase();renderProducts()};
 function renderProducts(){renderPFilters();
   const vis=products.filter(p=>(pcat==="all"||p.cat===pcat)&&pstOk(p)&&(!pq||(p.name+" "+(p.kr||"")).toLowerCase().includes(pq)));
