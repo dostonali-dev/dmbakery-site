@@ -43,6 +43,7 @@ const UNITS = ["dona", "quti", "kg", "litr", "porsiya"];
 const TINTS = ["#ffe3e6", "#f4e6dc", "#e9f4dc", "#fff0d8", "#f6ece2", "#fbe9d4", "#efe8f8", "#e3f1f6"];
 const IMG_TYPES = ["image/webp", "image/jpeg", "image/png"];
 const MAX_IMGS = 4;
+const DELIVERY = 4000; // pochta (yetkazib berish) puli, majburiy
 const STATUSES = ["new", "cooking", "done", "cancelled"];
 
 const json = (o, status = 200) =>
@@ -63,6 +64,7 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT, data BLOB, updated INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, type TEXT, data BLOB, created INTEGER, order_id INTEGER)`);
     try { this.sql.exec(`ALTER TABLE orders ADD COLUMN receipt TEXT`); } catch {}
+    try { this.sql.exec(`ALTER TABLE orders ADD COLUMN delivery INTEGER DEFAULT 0`); } catch {}
     this.sql.exec(`DELETE FROM products WHERE id = 'mix'`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`);
     this.once = (key, fn) => { if (!this.sql.exec(`SELECT 1 FROM meta WHERE k = ?`, key).toArray().length) { fn(); this.sql.exec(`INSERT INTO meta (k, v) VALUES (?, '1')`, key); } };
@@ -155,11 +157,11 @@ export class Store extends DurableObject {
       ...(byId[i.id].sale ? { was: byId[i.id].price } : {}) }));
     const rc = this.sql.exec(`SELECT id FROM receipts WHERE id = ? AND order_id IS NULL`, o.receipt).toArray()[0];
     if (!rc) return { error: "receipt" };
-    const total = items.reduce((a, i) => a + i.price * i.qty, 0);
+    const total = items.reduce((a, i) => a + i.price * i.qty, 0) + DELIVERY;
     const created = Date.now();
     const id = this.sql.exec(
-      `INSERT INTO orders (created, name, phone, address, note, items, total, status, receipt) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?) RETURNING id`,
-      created, o.name, o.phone, o.address, o.note, JSON.stringify(items), total, o.receipt).one().id;
+      `INSERT INTO orders (created, name, phone, address, note, items, total, status, receipt, delivery) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?, ?) RETURNING id`,
+      created, o.name, o.phone, o.address, o.note, JSON.stringify(items), total, o.receipt, DELIVERY).one().id;
     this.sql.exec(`UPDATE receipts SET order_id = ? WHERE id = ?`, id, o.receipt);
     for (const i of items) this.sql.exec(`UPDATE products SET stock = MAX(stock - ?, 0) WHERE id = ? AND stock IS NOT NULL`, i.qty, i.id);
     return { id, created, items, total };
@@ -248,6 +250,7 @@ async function order(request, env, store, ctx) {
     `Ism: ${esc(o.name)}\nTelefon: ${esc(o.phone)}\nManzil: ${esc(o.address)}\n` +
     (o.note ? `Izoh: ${esc(o.note)}\n` : "") + `\n` +
     r.items.map((i) => `• ${esc(i.name)} × ${i.qty} = ${won(i.price * i.qty)}`).join("\n") +
+    `\n• Pochta (yetkazib berish) = ${won(DELIVERY)}` +
     `\n\n<b>Jami: ${won(r.total)}</b>\n✅ Toʻlov cheki ilova qilingan`;
   const photo = await store.receipt(o.receipt);
   ctx.waitUntil(telegram(env, text, photo));
@@ -313,7 +316,7 @@ export default {
     }
     if (p.startsWith("/api/")) {
       const store = env.STORE.get(env.STORE.idFromName("main"));
-      if (p === "/api/products" && request.method === "GET") return json({ ok: true, products: await store.products() });
+      if (p === "/api/products" && request.method === "GET") return json({ ok: true, products: await store.products(), delivery: DELIVERY });
       if (p === "/api/my-orders" && request.method === "GET") {
         const digits = (url.searchParams.get("phone") || "").replace(/\D/g, "");
         if (digits.length < 9 || digits.length > 15) return json({ ok: false, error: "phone" }, 400);

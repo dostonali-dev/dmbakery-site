@@ -285,7 +285,7 @@ function renderOrders(){stats();
       <select data-id="${o.id}" aria-label="Holati">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.status?"selected":""}>${v}</option>`).join("")}</select></div>
     <div class="ob"><div><span class="k">Mijoz</span>${esc(o.name)}</div><div><span class="k">Telefon</span><a href="tel:${esc(o.phone.replace(/[^0-9+]/g,""))}">${esc(o.phone)}</a></div>
       <div style="grid-column:1/-1"><span class="k">Manzil</span>${esc(o.address)}</div>${o.note?`<div style="grid-column:1/-1"><span class="k">Izoh</span>${esc(o.note)}</div>`:""}</div>
-    <div class="items">${o.items.map(i=>`<div><span>${esc(i.name)} × ${i.qty}${i.was?'<span class="sale-tag">SALE</span>':""}</span><span>${won(i.price*i.qty)}</span></div>`).join("")}<div class="t"><span>Jami</span><span>${won(o.total)}</span></div></div>
+    <div class="items">${o.items.map(i=>`<div><span>${esc(i.name)} × ${i.qty}${i.was?'<span class="sale-tag">SALE</span>':""}</span><span>${won(i.price*i.qty)}</span></div>`).join("")}${o.delivery?`<div><span>🚚 Pochta</span><span>${won(o.delivery)}</span></div>`:""}<div class="t"><span>Jami</span><span>${won(o.total)}</span></div></div>
     <div style="margin-top:10px">${o.receipt?`<button class="rc-btn" data-rc="${esc(o.receipt)}">🧾 Toʻlov chekini koʻrish</button>`:'<span class="rc-none">Chek yoʻq</span>'}</div>
   </article>`).join(""):`<p class="empty">${filter==="all"?"Hozircha buyurtma yoʻq.":"Bu holatda buyurtma yoʻq."}</p>`;
 }
