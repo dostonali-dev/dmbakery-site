@@ -79,6 +79,23 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 .low{color:#c0392b!important;font-weight:600}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);z-index:20;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.edit{border:0;background:none;color:var(--amber-d);font-weight:600;font-size:14px;padding:4px 0 0;display:block}
+.add{margin:14px 0 0}
+.layer{position:fixed;inset:0;z-index:30;background:#2d242066;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.layer{align-items:center}}
+.ed{width:min(520px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;padding:20px 22px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
+@media(min-width:700px){.ed{border-radius:28px}}
+.ed-h{display:flex;align-items:center;justify-content:space-between}.ed-h h2{font-size:24px}
+.ed-img{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ed-img img{width:96px;height:96px;border-radius:20px;object-fit:cover;background:var(--peach2)}
+.pick{display:inline-flex;align-items:center;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ed select,.ed textarea{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);width:100%}
+.ed textarea{resize:vertical}
+.ed .sw input{flex:none}
+.ed-f{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:4px}
+.del{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #e8c3bd;background:#fff;color:#c0392b;font-weight:600}
+.del.sure{background:#c0392b;color:#fff;border-color:#c0392b}
 @media(max-width:700px){
   .stats{grid-template-columns:1fr 1fr}
   .ob{grid-template-columns:1fr}
@@ -125,16 +142,34 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
     </section>
 
     <section id="tProducts" hidden>
-      <p class="hint" style="margin-top:16px">Narx yoki sonni oʻzgartirib, katakdan chiqing — oʻzi saqlanadi. Narxi 0 boʻlsa, saytda “Narxi tez orada” chiqadi. <b>Soni</b> — qolgan mahsulot: buyurtma tushsa oʻzi kamayadi, 0 boʻlsa saytda “Tugagan” chiqadi. Sonni hisoblamaslik uchun katakni boʻsh qoldiring.</p>
+      <p class="hint" style="margin-top:16px"><b>Tahrirlash</b> — nomi, rasmi, kategoriyasi, taʼrifi. Narx yoki sonni oʻzgartirib, katakdan chiqing — oʻzi saqlanadi. Narxi 0 boʻlsa, saytda “Narxi tez orada” chiqadi. <b>Soni</b> — qolgan mahsulot: buyurtma tushsa oʻzi kamayadi, 0 boʻlsa saytda “Tugagan” chiqadi. Sonni hisoblamaslik uchun katakni boʻsh qoldiring.</p>
+      <button class="btn add" id="addProd">+ Yangi mahsulot</button>
       <div class="prods" id="prods"></div>
     </section>
   </div>
 </main>
+<div class="layer" id="edL" hidden>
+  <form class="ed" id="ed" role="dialog" aria-modal="true" aria-labelledby="edT" novalidate>
+    <div class="ed-h"><h2 id="edT">Mahsulot</h2><button type="button" class="ghost" data-close>Yopish</button></div>
+    <div class="ed-img"><img id="edPrev" alt=""><label class="ghost pick">Rasm tanlash<input type="file" accept="image/*" id="edFile" hidden></label><span class="hint" id="edImgHint">Kvadrat rasm yaxshi koʻrinadi</span></div>
+    <label>Nomi<input name="name" maxlength="60" required></label>
+    <label>Koreyscha nomi <span class="hint">(ixtiyoriy)</span><input name="kr" maxlength="60"></label>
+    <div class="two"><label>Kategoriya<select name="cat"></select></label><label>Birligi<select name="unit"></select></label></div>
+    <div class="two"><label>Narx (₩)<input name="price" inputmode="numeric" pattern="[0-9]*"></label><label>Soni <span class="hint">(boʻsh = ∞)</span><input name="stock" inputmode="numeric" pattern="[0-9]*" placeholder="∞"></label></div>
+    <label>Taʼrif<textarea name="desc" rows="3" maxlength="400"></textarea></label>
+    <label class="sw"><input type="checkbox" role="switch" name="available"> Sotuvda</label>
+    <p class="err" id="edErr" role="alert"></p>
+    <div class="ed-f"><button type="button" class="del" id="edDel">Oʻchirish</button><button class="btn" id="edSave">Saqlash</button></div>
+  </form>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 {
-const IMG={qulupnay:"qulupnay.webp",shokolad:"shokolad.webp",pistachio:"pistachio.webp",klassik:"klassik.webp",rogalik:"rogalik.webp",bulochka:"bulochka.webp",ekler:"ekler.webp",eklerchoco:"eklerchoco.webp",trubochka:"trubochka.webp"};
+const CATS={pishiriq:"Pishiriqlar",tort:"Tortlar",salat:"Salatlar",kolbasa:"Kolbasalar",ichimlik:"Ichimliklar"};
+const CATIMG={pishiriq:"pishiriq.webp",tort:"cat_tort.webp",salat:"cat_salat.webp",kolbasa:"cat_kolbasa.webp",ichimlik:"cat_ichimlik.webp"};
+const UNITS=["dona","quti","kg","litr","porsiya"];
+const imgOf=p=>p.img||CATIMG[p.cat]||"";
 const ST={new:"Yangi",cooking:"Tayyorlanmoqda",done:"Yetkazildi",cancelled:"Bekor qilindi"};
 const $=s=>document.querySelector(s);
 const won=n=>"₩"+Number(n||0).toLocaleString("ko-KR");
@@ -143,8 +178,9 @@ let key="";try{key=sessionStorage.getItem("dmadmin")||""}catch(e){}
 let orders=[],products=[],filter="all",timer=null;
 let tt;function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),2000)}
 
-async function api(path,body){
-  const r=await fetch(path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+async function api(path,body,method){
+  const raw=body instanceof Blob;
+  const r=await fetch(path,{method:method||(body?"POST":"GET"),headers:{authorization:"Bearer "+key,"content-type":raw?body.type:"application/json"},body:raw?body:body?JSON.stringify(body):undefined,cache:"no-store"});
   if(r.status===401){logout("Parol notoʻgʻri.");throw new Error("401")}
   const d=await r.json().catch(()=>({ok:false}));
   if(!d.ok)throw new Error(d.error||"xato");return d;
@@ -181,11 +217,44 @@ $("#orders").addEventListener("change",async e=>{const s=e.target.closest("selec
 
 const status=p=>p.price<=0?"Narxi qoʻyilmagan":!p.available?"Saytda “Tugagan”":p.stock===0?"Qolmadi — saytda “Tugagan”":p.stock!==null?`Sotuvda · ${p.stock} ta qoldi`:"Saytda sotuvda";
 function renderProducts(){
-  $("#prods").innerHTML=products.map(p=>`<div class="prod"><img src="${IMG[p.id]||""}" alt=""><div><b>${esc(p.name)}</b><small class="${p.stock!==null&&p.stock<=3?"low":""}">${status(p)}</small></div>
+  $("#prods").innerHTML=products.length?products.map(p=>`<div class="prod"><img src="${imgOf(p)}" alt=""><div><b>${esc(p.name)}</b><small class="${p.stock!==null&&p.stock<=3?"low":""}">${CATS[p.cat]||""} · ${status(p)}</small><button class="edit" data-edit="${p.id}">Tahrirlash</button></div>
     <label class="p"><span class="hint">Narx (₩)</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-price="${p.id}" value="${p.price}" aria-label="${esc(p.name)} narxi"></label>
     <label class="s"><span class="hint">Soni</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-stock="${p.id}" value="${p.stock??""}" placeholder="∞" aria-label="${esc(p.name)} soni"></label>
-    <label class="sw"><input type="checkbox" role="switch" data-av="${p.id}" ${p.available?"checked":""}>${p.available?"Sotuvda":"Tugagan"}</label></div>`).join("");
+    <label class="sw"><input type="checkbox" role="switch" data-av="${p.id}" ${p.available?"checked":""}>${p.available?"Sotuvda":"Tugagan"}</label></div>`).join(""):`<p class="empty">Hozircha mahsulot yoʻq.</p>`;
 }
+let edId=null,edBlob=null;
+const edF=$("#ed");
+edF.cat.innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+edF.unit.innerHTML=UNITS.map(u=>`<option>${u}</option>`).join("");
+function openEd(p){edId=p?p.id:null;edBlob=null;$("#edT").textContent=p?"Mahsulotni tahrirlash":"Yangi mahsulot";$("#edErr").textContent="";
+  edF.name.value=p?p.name:"";edF.kr.value=p?p.kr:"";edF.cat.value=p?p.cat:"pishiriq";edF.unit.value=p?p.unit:"dona";
+  edF.price.value=p?p.price:"";edF.stock.value=p&&p.stock!==null?p.stock:"";edF.desc.value=p?p.desc:"";edF.available.checked=p?p.available:true;
+  $("#edPrev").src=p?imgOf(p):CATIMG.pishiriq;$("#edDel").hidden=!p;$("#edDel").classList.remove("sure");$("#edDel").textContent="Oʻchirish";
+  $("#edL").hidden=false;edF.name.focus()}
+function closeEd(){$("#edL").hidden=true}
+$("#edL").addEventListener("click",e=>{if(e.target.id==="edL"||e.target.closest("[data-close]"))closeEd()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#edL").hidden)closeEd()});
+$("#addProd").onclick=()=>openEd(null);
+$("#prods").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)openEd(products.find(p=>p.id===b.dataset.edit))});
+edF.cat.onchange=()=>{if(!edBlob&&!(edId&&products.find(p=>p.id===edId).img))$("#edPrev").src=CATIMG[edF.cat.value]};
+async function shrink(file){const bmp=await createImageBitmap(file);const M=800,k=Math.min(1,M/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  let b=await new Promise(r=>c.toBlob(r,"image/webp",.85));if(!b||b.type!=="image/webp")b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return b}
+$("#edFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#edImgHint").textContent="Tayyorlanmoqda…";
+  try{edBlob=await shrink(f);$("#edPrev").src=URL.createObjectURL(edBlob);$("#edImgHint").textContent=Math.round(edBlob.size/1024)+" KB — saqlashda yuklanadi"}
+  catch(err){edBlob=null;$("#edImgHint").textContent="Bu rasmni ochib boʻlmadi, boshqasini tanlang"}e.target.value=""};
+edF.addEventListener("submit",async e=>{e.preventDefault();const name=edF.name.value.trim();if(!name){$("#edErr").textContent="Nomini yozing.";edF.name.focus();return}
+  const price=parseInt(edF.price.value.replace(/[^0-9]/g,"")||"0",10),sr=edF.stock.value.replace(/[^0-9]/g,"");
+  const body={name,kr:edF.kr.value.trim(),cat:edF.cat.value,unit:edF.unit.value,desc:edF.desc.value.trim(),price,stock:sr===""?null:parseInt(sr,10),available:edF.available.checked};
+  const btn=$("#edSave");btn.disabled=true;btn.textContent="Saqlanmoqda…";
+  try{let d=edId?await api("/api/admin/products/"+edId,body):await api("/api/admin/products",body);
+    if(edBlob)d=await api("/api/admin/products/"+d.product.id+"/image",edBlob);
+    const p=d.product;products=edId?products.map(x=>x.id===p.id?p:x):[...products,p];renderProducts();closeEd();toast(p.name+" — saqlandi")}
+  catch(err){$("#edErr").textContent=err.message==="rasm hajmi"?"Rasm juda katta.":"Saqlab boʻlmadi. Qayta urinib koʻring."}
+  finally{btn.disabled=false;btn.textContent="Saqlash"}});
+$("#edDel").onclick=async()=>{const b=$("#edDel");if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Rostdan oʻchirilsinmi?";return}
+  try{await api("/api/admin/products/"+edId,null,"DELETE");const p=products.find(x=>x.id===edId);products=products.filter(x=>x.id!==edId);renderProducts();closeEd();toast((p?p.name:"Mahsulot")+" oʻchirildi")}
+  catch(err){$("#edErr").textContent="Oʻchirib boʻlmadi."}};
 $("#prods").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.dataset.price||e.target.dataset.stock))e.target.blur()});
 $("#prods").addEventListener("change",async e=>{const t=e.target;let id,body;
   if(t.dataset.av){id=t.dataset.av;body={available:t.checked}}

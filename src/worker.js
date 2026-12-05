@@ -6,18 +6,22 @@
 // Sozlamalar (Settings > Variables and Secrets): BOT_TOKEN, CHAT_ID, ADMIN_PASSWORD
 import { DurableObject } from "cloudflare:workers";
 
+const OR = "Oreshka — bir qutida 7 dona, sof ogʻirligi 130 g.";
 const SEED = [
-  { id: "qulupnay", name: "Qulupnay", price: 4900 },
-  { id: "shokolad", name: "Shokolad", price: 5200 },
-  { id: "pistachio", name: "Dubai pistachio", price: 6900 },
-  { id: "klassik", name: "Klassik", price: 4900 },
-  // yangi mahsulotlar — narxini admin paneldan qo'ying (0 = hali sotilmaydi)
-  { id: "rogalik", name: "Rogalik", price: 0 },
-  { id: "bulochka", name: "Bulochka", price: 0 },
-  { id: "ekler", name: "Ekler", price: 0 },
-  { id: "eklerchoco", name: "Ekler choco", price: 0 },
-  { id: "trubochka", name: "Vafelniy trubochka", price: 0 },
+  { id: "qulupnay", name: "Qulupnay", price: 4900, cat: "pishiriq", unit: "quti", kr: "오레슈카 딸기맛", img: "/qulupnay.webp", tint: "#ffe3e6", desc: "Qulupnay taʼmli oreshka. " + OR },
+  { id: "shokolad", name: "Shokolad", price: 5200, cat: "pishiriq", unit: "quti", kr: "오레슈카 초콜릿맛", img: "/shokolad.webp", tint: "#f4e6dc", desc: "Shokolad taʼmli oreshka. " + OR },
+  { id: "pistachio", name: "Dubai pistachio", price: 6900, cat: "pishiriq", unit: "quti", kr: "오레슈카 두바이 피스타치오맛", img: "/pistachio.webp", tint: "#e9f4dc", desc: "Dubai pistachio taʼmli oreshka. " + OR },
+  { id: "klassik", name: "Klassik", price: 4900, cat: "pishiriq", unit: "quti", kr: "오레슈카 클래식맛", img: "/klassik.webp", tint: "#fff0d8", desc: "Klassik taʼmli oreshka. " + OR },
+  { id: "rogalik", name: "Rogalik", price: 0, cat: "pishiriq", unit: "dona", kr: "로갈릭", img: "/rogalik.webp", tint: "#f6ece2", desc: "Oilaviy retsept bilan qoʻlda tayyorlangan rogalik." },
+  { id: "bulochka", name: "Bulochka", price: 0, cat: "pishiriq", unit: "dona", kr: "불로치카", img: "/bulochka.webp", tint: "#fbe9d4", desc: "Yumshoq, tilla rang qobiqli bulochka." },
+  { id: "ekler", name: "Ekler", price: 0, cat: "pishiriq", unit: "dona", kr: "에클레어", img: "/ekler.webp", tint: "#fdf0e0", desc: "Shakar kukuni sepilgan klassik ekler." },
+  { id: "eklerchoco", name: "Ekler choco", price: 0, cat: "pishiriq", unit: "dona", kr: "초코 에클레어", img: "/eklerchoco.webp", tint: "#f1e2d8", desc: "Shokolad glazuri va oq shokolad chiziqlari bilan ekler." },
+  { id: "trubochka", name: "Vafelniy trubochka", price: 0, cat: "pishiriq", unit: "dona", kr: "와플 트루보치카", img: "/trubochka.webp", tint: "#fbeadb", desc: "Qarsildoq vafli trubochka." },
 ];
+const CATS = ["pishiriq", "tort", "salat", "kolbasa", "ichimlik"];
+const UNITS = ["dona", "quti", "kg", "litr", "porsiya"];
+const TINTS = ["#ffe3e6", "#f4e6dc", "#e9f4dc", "#fff0d8", "#f6ece2", "#fbe9d4", "#efe8f8", "#e3f1f6"];
+const IMG_TYPES = ["image/webp", "image/jpeg", "image/png"];
 const STATUSES = ["new", "cooking", "done", "cancelled"];
 
 const json = (o, status = 200) =>
@@ -33,24 +37,59 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT, price INTEGER, available INTEGER, sort INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER, name TEXT, phone TEXT,
       address TEXT, note TEXT, items TEXT, total INTEGER, status TEXT)`);
-    try { this.sql.exec(`ALTER TABLE products ADD COLUMN stock INTEGER`); } catch {}
+    for (const col of ["stock INTEGER", "cat TEXT", "unit TEXT", "kr TEXT", "descr TEXT", "tint TEXT", "img TEXT", "deleted INTEGER DEFAULT 0"])
+      try { this.sql.exec(`ALTER TABLE products ADD COLUMN ${col}`); } catch {}
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT, data BLOB, updated INTEGER)`);
     this.sql.exec(`DELETE FROM products WHERE id = 'mix'`);
-    SEED.forEach((p, i) =>
-      this.sql.exec(`INSERT OR IGNORE INTO products (id, name, price, available, sort) VALUES (?, ?, ?, 1, ?)`, p.id, p.name, p.price, i));
+    SEED.forEach((p, i) => {
+      this.sql.exec(`INSERT OR IGNORE INTO products (id, name, price, available, sort) VALUES (?, ?, ?, 1, ?)`, p.id, p.name, p.price, i);
+      this.sql.exec(`UPDATE products SET cat = ?, unit = ?, kr = ?, descr = ?, tint = ?, img = ? WHERE id = ? AND cat IS NULL`,
+        p.cat, p.unit, p.kr, p.desc, p.tint, p.img, p.id);
+    });
   }
-  products() {
-    return this.sql.exec(`SELECT id, name, price, available, stock FROM products ORDER BY sort`).toArray()
-      .map((p) => ({ ...p, available: !!p.available, stock: p.stock ?? null }));
+  products(all) {
+    return this.sql.exec(`SELECT * FROM products ${all ? "" : "WHERE IFNULL(deleted, 0) = 0"} ORDER BY sort`).toArray()
+      .map((p) => ({ id: p.id, name: p.name, price: p.price, available: !!p.available, stock: p.stock ?? null,
+        cat: p.cat || "pishiriq", unit: p.unit || "dona", kr: p.kr || "", desc: p.descr || "", tint: p.tint || "#fbeadb", img: p.img || "" }));
+  }
+  one(id) { return this.products().find((p) => p.id === id) || null; }
+  createProduct(d) {
+    const id = "p" + Date.now().toString(36);
+    const sort = (this.sql.exec(`SELECT MAX(sort) AS m FROM products`).one().m ?? 0) + 1;
+    const n = this.sql.exec(`SELECT COUNT(*) AS c FROM products`).one().c;
+    this.sql.exec(`INSERT INTO products (id, name, price, available, sort, cat, unit, kr, descr, tint, img, deleted) VALUES (?, ?, 0, 1, ?, 'pishiriq', 'dona', '', '', ?, '', 0)`,
+      id, "Yangi mahsulot", sort, TINTS[n % TINTS.length]);
+    return this.updateProduct(id, d);
+  }
+  deleteProduct(id) {
+    const r = this.sql.exec(`UPDATE products SET deleted = 1, available = 0 WHERE id = ?`, id).rowsWritten;
+    this.sql.exec(`DELETE FROM images WHERE id = ?`, id);
+    return r > 0;
+  }
+  setImage(id, type, data) {
+    if (!this.one(id)) return null;
+    const v = Date.now();
+    this.sql.exec(`INSERT OR REPLACE INTO images (id, type, data, updated) VALUES (?, ?, ?, ?)`, id, type, data, v);
+    this.sql.exec(`UPDATE products SET img = ? WHERE id = ?`, `/img/${id}?v=${v}`, id);
+    return this.one(id);
+  }
+  image(id) {
+    const r = this.sql.exec(`SELECT type, data FROM images WHERE id = ?`, id).toArray()[0];
+    return r ? { type: r.type, data: r.data } : null;
   }
   updateProduct(id, patch) {
-    const cur = this.sql.exec(`SELECT * FROM products WHERE id = ?`, id).toArray()[0];
+    const cur = this.sql.exec(`SELECT * FROM products WHERE id = ? AND IFNULL(deleted, 0) = 0`, id).toArray()[0];
     if (!cur) return null;
+    const txt = (k, max) => (typeof patch[k] === "string" ? clean(patch[k], max) : null);
+    const name = txt("name", 60) || cur.name, kr = txt("kr", 60) ?? cur.kr, descr = txt("desc", 400) ?? cur.descr;
+    const cat = CATS.includes(patch.cat) ? patch.cat : cur.cat, unit = UNITS.includes(patch.unit) ? patch.unit : cur.unit;
+    this.sql.exec(`UPDATE products SET name = ?, kr = ?, descr = ?, cat = ?, unit = ? WHERE id = ?`, name, kr, descr, cat, unit, id);
     const price = Number.isInteger(patch.price) && patch.price >= 0 && patch.price < 1e7 ? patch.price : cur.price;
     const available = typeof patch.available === "boolean" ? (patch.available ? 1 : 0) : cur.available;
     let stock = cur.stock ?? null;
     if ("stock" in patch) stock = patch.stock === null ? null : Number.isInteger(patch.stock) && patch.stock >= 0 && patch.stock < 1e6 ? patch.stock : stock;
     this.sql.exec(`UPDATE products SET price = ?, available = ?, stock = ? WHERE id = ?`, price, available, stock, id);
-    return { id, name: cur.name, price, available: !!available, stock };
+    return this.one(id);
   }
   createOrder(o) {
     const byId = Object.fromEntries(this.products().map((p) => [p.id, p]));
@@ -145,12 +184,26 @@ async function admin(request, env, store, path) {
   if (path === "/api/admin/ping") return json({ ok: true });
   if (path === "/api/admin/orders" && m === "GET") return json({ ok: true, orders: await store.orders(new URL(request.url).searchParams.get("status")) });
   if (path === "/api/admin/products" && m === "GET") return json({ ok: true, products: await store.products() });
+  if (path === "/api/admin/products" && m === "POST") {
+    const d = await request.json().catch(() => ({}));
+    return json({ ok: true, product: await store.createProduct(d) });
+  }
+  let im = path.match(/^\/api\/admin\/products\/([a-z0-9]+)\/image$/);
+  if (im && m === "POST") {
+    const type = (request.headers.get("content-type") || "").split(";")[0];
+    if (!IMG_TYPES.includes(type)) return json({ ok: false, error: "rasm turi" }, 415);
+    const buf = await request.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > 1500000) return json({ ok: false, error: "rasm hajmi" }, 413);
+    const p = await store.setImage(im[1], type, buf);
+    return p ? json({ ok: true, product: p }) : json({ ok: false }, 404);
+  }
   let mm = path.match(/^\/api\/admin\/orders\/(\d+)$/);
   if (mm && m === "POST") {
     const d = await request.json().catch(() => ({}));
     return (await store.setStatus(Number(mm[1]), d.status)) ? json({ ok: true }) : json({ ok: false }, 400);
   }
-  mm = path.match(/^\/api\/admin\/products\/([a-z]+)$/);
+  mm = path.match(/^\/api\/admin\/products\/([a-z0-9]+)$/);
+  if (mm && m === "DELETE") return (await store.deleteProduct(mm[1])) ? json({ ok: true }) : json({ ok: false }, 404);
   if (mm && m === "POST") {
     const d = await request.json().catch(() => ({}));
     const p = await store.updateProduct(mm[1], d);
@@ -163,6 +216,12 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
+    const ip = p.match(/^\/img\/([a-z0-9]+)$/);
+    if (ip && request.method === "GET") {
+      const img = await env.STORE.get(env.STORE.idFromName("main")).image(ip[1]);
+      return img ? new Response(img.data, { headers: { "content-type": img.type, "cache-control": "public, max-age=31536000, immutable" } })
+        : new Response("not found", { status: 404 });
+    }
     if (p.startsWith("/api/")) {
       const store = env.STORE.get(env.STORE.idFromName("main"));
       if (p === "/api/products" && request.method === "GET") return json({ ok: true, products: await store.products() });
