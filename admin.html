@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DM Bakery — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm working tool for a small family shop
+   IDEA: the bakery's order book and shelf list
+   PICTURE: today's numbers on top, then order cards / product rows
+   COLOUR and TYPE: white + amber #f5a623, peach soft fields; Jost
+   LAYOUT: top bar, stat row, tabs, list */
+:root{--amber:#f5a623;--amber-d:#d98a0b;--peach:#ffe3d8;--peach2:#fff4ef;--bg:#fbf8f6;--ink:#2d2420;--mute:#8a7b72;--line:#2d242014;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;font-weight:500;line-height:1.15}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{position:sticky;top:0;z-index:5;background:#fbf8f6ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;min-height:62px}
+.brand{font-weight:600;font-size:22px;margin-inline-end:auto;white-space:nowrap}.brand span{color:var(--amber)}
+.brand small{font-size:13px;font-weight:500;color:var(--mute);margin-inline-start:8px}
+.ghost{min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:14px;font-weight:500}
+.btn{min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--amber);color:#fff;font-weight:600;font-size:16px}
+.btn:hover{background:var(--amber-d)}
+/* login */
+.login{max-width:380px;margin:12vh auto 0;background:#fff;border-radius:28px;padding:30px 26px;box-shadow:0 14px 40px #2d24201a}
+.login h1{font-size:28px}.login p{color:var(--mute);margin:6px 0 18px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input{font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
+input:focus{outline:none;border-color:var(--amber);background:#fff}
+.err{color:#c0392b;font-size:14px;font-weight:500;margin:10px 0 0}.err:empty{display:none}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.stat{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 6px 18px #2d24200a}
+.stat span{font-size:13px;color:var(--mute)}
+.stat b{display:block;font-size:clamp(22px,3vw,30px);font-weight:600;white-space:nowrap}
+.stat.hot{background:linear-gradient(135deg,var(--amber),#f7b955);color:#fff}.stat.hot span{color:#fff8ec}
+.tabs{display:flex;gap:6px;background:#fff;border-radius:16px;padding:5px;width:max-content;max-width:100%;box-shadow:0 4px 14px #2d24200a}
+.tabs button{min-height:40px;padding:0 18px;border:0;border-radius:12px;background:none;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--amber);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.filters button{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:500}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filters .n{opacity:.7;margin-inline-start:4px}
+/* orders */
+.orders{display:grid;gap:12px;padding-bottom:40px}
+.ord{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 6px 18px #2d24200a;border-inline-start:6px solid var(--c,#ddd)}
+.ord.new{--c:var(--amber)}.ord.cooking{--c:#5b8def}.ord.done{--c:#3aa76d}.ord.cancelled{--c:#bbb;opacity:.7}
+.oh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.oh b{font-size:18px;font-weight:600}
+.oh time{color:var(--mute);font-size:14px;margin-inline-end:auto}
+select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--peach2);padding:0 10px;font-weight:500}
+.ob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 24px;margin-top:10px;font-size:15px}
+.ob .k{color:var(--mute);font-size:13px;display:block}
+.ob a{color:var(--amber-d);font-weight:600;text-decoration:none}
+.items{margin:10px 0 0;padding:10px 12px;background:var(--peach2);border-radius:14px;font-size:15px}
+.items div{display:flex;justify-content:space-between;gap:10px}
+.items .t{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:600}
+.items span:last-child{white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:40px}
+/* products */
+.prods{display:grid;gap:10px;margin:16px 0 40px}
+.prod{display:grid;grid-template-columns:64px minmax(0,1fr) 140px auto;gap:14px;align-items:center;background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 6px 18px #2d24200a}
+.prod img{width:64px;height:64px;border-radius:16px;object-fit:cover}
+.prod b{font-weight:600}.prod small{display:block;color:var(--mute);font-size:13px}
+.prod input{width:100%;padding:8px 10px;text-align:right}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.sw input{appearance:none;width:48px;height:28px;border-radius:14px;background:#ddd;position:relative;padding:0;border:0;cursor:pointer;transition:.2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px #0003}
+.sw input:checked{background:#3aa76d}.sw input:checked::after{left:23px}
+.hint{color:var(--mute);font-size:14px;margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);z-index:20;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){
+  .stats{grid-template-columns:1fr 1fr}
+  .ob{grid-template-columns:1fr}
+  .prod{grid-template-columns:56px minmax(0,1fr);row-gap:10px}
+  .prod img{width:56px;height:56px}
+  .prod label.p{grid-column:1/2;grid-row:2}.prod .sw{grid-column:2;grid-row:2;justify-self:end}
+  .brand small{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <div class="brand">DM <span>Bakery</span><small>Admin</small></div>
+  <button class="ghost" id="refresh" hidden>Yangilash</button>
+  <button class="ghost" id="logout" hidden>Chiqish</button>
+</div></header>
+
+<main class="wrap">
+  <form class="login" id="login">
+    <h1>Admin panel</h1>
+    <p>Davom etish uchun parolni kiriting.</p>
+    <label>Parol<input type="password" name="pw" autocomplete="current-password" required></label>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="btn" style="width:100%;margin-top:16px">Kirish</button>
+  </form>
+
+  <div id="app" hidden>
+    <div class="stats">
+      <div class="stat hot"><span>Yangi buyurtmalar</span><b id="sNew">0</b></div>
+      <div class="stat"><span>Bugun buyurtmalar</span><b id="sToday">0</b></div>
+      <div class="stat"><span>Bugungi tushum</span><b id="sRev">₩0</b></div>
+      <div class="stat"><span>Shu oy tushumi</span><b id="sMonth">₩0</b></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="orders">Buyurtmalar</button>
+      <button role="tab" aria-selected="false" data-tab="products">Mahsulotlar</button>
+    </div>
+
+    <section id="tOrders">
+      <div class="filters" id="filters"></div>
+      <div class="orders" id="orders"></div>
+    </section>
+
+    <section id="tProducts" hidden>
+      <p class="hint" style="margin-top:16px">Narxni oʻzgartirib, katakdan chiqing — oʻzi saqlanadi. Narxi 0 boʻlsa, saytda “Narxi tez orada” chiqadi va sotilmaydi.</p>
+      <div class="prods" id="prods"></div>
+    </section>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const IMG={qulupnay:"qulupnay.webp",shokolad:"shokolad.webp",pistachio:"pistachio.webp",klassik:"klassik.webp",rogalik:"rogalik.webp",bulochka:"bulochka.webp",ekler:"ekler.webp",eklerchoco:"eklerchoco.webp",trubochka:"trubochka.webp"};
+const ST={new:"Yangi",cooking:"Tayyorlanmoqda",done:"Yetkazildi",cancelled:"Bekor qilindi"};
+const $=s=>document.querySelector(s);
+const won=n=>"₩"+Number(n||0).toLocaleString("ko-KR");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let key="";try{key=sessionStorage.getItem("dmadmin")||""}catch(e){}
+let orders=[],products=[],filter="all",timer=null;
+let tt;function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),2000)}
+
+async function api(path,body){
+  const r=await fetch(path,{method:body?"POST":"GET",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  if(r.status===401){logout("Parol notoʻgʻri.");throw new Error("401")}
+  const d=await r.json().catch(()=>({ok:false}));
+  if(!d.ok)throw new Error(d.error||"xato");return d;
+}
+function logout(msg){key="";try{sessionStorage.removeItem("dmadmin")}catch(e){}clearInterval(timer);$("#app").hidden=true;$("#login").hidden=false;$("#refresh").hidden=$("#logout").hidden=true;$("#lerr").textContent=msg||""}
+$("#logout").onclick=()=>logout();
+$("#login").addEventListener("submit",async e=>{e.preventDefault();key=e.target.pw.value;$("#lerr").textContent="";
+  try{await api("/api/admin/ping");try{sessionStorage.setItem("dmadmin",key)}catch(e){}start()}catch(err){if(err.message!=="401")$("#lerr").textContent=err.message==="ADMIN_PASSWORD sozlanmagan"?"Serverda ADMIN_PASSWORD sozlanmagan.":"Serverga ulanib boʻlmadi."}});
+
+function seoulDay(t){return new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Seoul"})}
+function fmtTime(t){return new Date(t).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}
+function stats(){const today=seoulDay(Date.now()),month=today.slice(0,7);
+  const live=orders.filter(o=>o.status!=="cancelled");
+  $("#sNew").textContent=orders.filter(o=>o.status==="new").length;
+  const td=live.filter(o=>seoulDay(o.created)===today);
+  $("#sToday").textContent=td.length;$("#sRev").textContent=won(td.reduce((a,o)=>a+o.total,0));
+  $("#sMonth").textContent=won(live.filter(o=>seoulDay(o.created).startsWith(month)).reduce((a,o)=>a+o.total,0));
+  const n=s=>orders.filter(o=>s==="all"||o.status===s).length;
+  $("#filters").innerHTML=["all","new","cooking","done","cancelled"].map(s=>`<button data-f="${s}" aria-pressed="${filter===s}">${s==="all"?"Hammasi":ST[s]}<span class="n">${n(s)}</span></button>`).join("");
+}
+function renderOrders(){stats();
+  const list=orders.filter(o=>filter==="all"||o.status===filter);
+  $("#orders").innerHTML=list.length?list.map(o=>`<article class="ord ${o.status}">
+    <div class="oh"><b>#${o.id}</b><time>${fmtTime(o.created)}</time>
+      <select data-id="${o.id}" aria-label="Holati">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.status?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div class="ob"><div><span class="k">Mijoz</span>${esc(o.name)}</div><div><span class="k">Telefon</span><a href="tel:${esc(o.phone.replace(/[^0-9+]/g,""))}">${esc(o.phone)}</a></div>
+      <div style="grid-column:1/-1"><span class="k">Manzil</span>${esc(o.address)}</div>${o.note?`<div style="grid-column:1/-1"><span class="k">Izoh</span>${esc(o.note)}</div>`:""}</div>
+    <div class="items">${o.items.map(i=>`<div><span>${esc(i.name)} × ${i.qty}</span><span>${won(i.price*i.qty)}</span></div>`).join("")}<div class="t"><span>Jami</span><span>${won(o.total)}</span></div></div>
+  </article>`).join(""):`<p class="empty">${filter==="all"?"Hozircha buyurtma yoʻq.":"Bu holatda buyurtma yoʻq."}</p>`;
+}
+$("#filters").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;renderOrders()};
+$("#orders").addEventListener("change",async e=>{const s=e.target.closest("select");if(!s)return;
+  try{await api("/api/admin/orders/"+s.dataset.id,{status:s.value});const o=orders.find(x=>x.id==s.dataset.id);o.status=s.value;renderOrders();toast("#"+o.id+" — "+ST[o.status])}catch(err){toast("Saqlab boʻlmadi");load()}});
+
+function renderProducts(){
+  $("#prods").innerHTML=products.map(p=>`<div class="prod"><img src="${IMG[p.id]||""}" alt=""><div><b>${esc(p.name)}</b><small>${p.price>0?(p.available?"Saytda sotuvda":"Saytda “Tugagan”"):"Narxi qoʻyilmagan"}</small></div>
+    <label class="p"><span class="hint">Narx (₩)</span><input inputmode="numeric" data-price="${p.id}" value="${p.price}"></label>
+    <label class="sw"><input type="checkbox" role="switch" data-av="${p.id}" ${p.available?"checked":""}>${p.available?"Sotuvda":"Tugagan"}</label></div>`).join("");
+}
+$("#prods").addEventListener("change",async e=>{const t=e.target;let id,body;
+  if(t.dataset.av){id=t.dataset.av;body={available:t.checked}}
+  else if(t.dataset.price){id=t.dataset.price;const v=parseInt(t.value.replace(/[^0-9]/g,""),10);if(isNaN(v)){toast("Raqam kiriting");renderProducts();return}body={price:v}}
+  else return;
+  try{const d=await api("/api/admin/products/"+id,body);products=products.map(p=>p.id===id?d.product:p);renderProducts();toast(d.product.name+" — saqlandi")}catch(err){toast("Saqlab boʻlmadi");load()}});
+
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(!b)return;
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("#tOrders").hidden=b.dataset.tab!=="orders";$("#tProducts").hidden=b.dataset.tab!=="products"};
+$("#refresh").onclick=()=>load(true);
+
+async function load(manual){try{const[a,b]=await Promise.all([api("/api/admin/orders"),api("/api/admin/products")]);
+  const before=orders.length?Math.max(...orders.map(o=>o.id)):0;orders=a.orders;products=b.products;
+  if(before&&orders.some(o=>o.id>before))toast("Yangi buyurtma keldi!");else if(manual)toast("Yangilandi");
+  renderOrders();if(!document.activeElement||!document.activeElement.dataset.price)renderProducts()}catch(err){if(err.message!=="401"&&manual)toast("Serverga ulanib boʻlmadi")}}
+function start(){$("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=$("#logout").hidden=false;load();clearInterval(timer);timer=setInterval(load,30000)}
+if(key)api("/api/admin/ping").then(start).catch(()=>{});
+}
+</script>
+</body>
+</html>
