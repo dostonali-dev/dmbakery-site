@@ -640,7 +640,7 @@ function manualAddr(on){const F=$("#oform");F.address.hidden=!on;$("#addrBtn").h
 $("#addrManual").onclick=()=>{const on=!$("#addrManual").dataset.on;manualAddr(on);if(on)$("#oform").address.focus()};
 let pcLoading=null;
 function loadPostcode(){if(window.daum&&daum.Postcode)return Promise.resolve();if(pcLoading)return pcLoading;
-  pcLoading=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";sc.onload=ok;sc.onerror=()=>{pcLoading=null;no()};document.head.appendChild(sc)});return pcLoading}
+  pcLoading=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";sc.onload=ok;sc.onerror=()=>{pcLoading=null;no()};document.head.appendChild(sc)});return pcLoading}
 $("#addrBtn").onclick=async()=>{const wrap=$("#addrWrap");
   try{await loadPostcode()}catch(e){toast("Manzil qidiruvi yuklanmadi — qoʻlda yozing");manualAddr(true);return}
   wrap.hidden=false;$("#addrEmbed").innerHTML="";
