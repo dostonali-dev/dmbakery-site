@@ -98,6 +98,16 @@ h1,h2,h3{margin:0;font-weight:500;line-height:1.1;text-wrap:balance}
 .card.off .plus,.plus:disabled{background:#e6dfda;box-shadow:none;cursor:not-allowed}
 .sold{position:absolute;top:20px;left:20px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
 .sold.few{background:#c0392b}
+.card.in{box-shadow:0 0 0 2.5px var(--amber),0 10px 26px #f5a6232e}
+.incart{display:flex;align-items:center;gap:2px;background:var(--amber);border-radius:14px;padding:3px;box-shadow:0 6px 14px #f5a62355;animation:pop .35s}
+.incart button{width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:20px;font-weight:600;line-height:1}
+.incart button:disabled{opacity:.45}
+.incart output{min-width:28px;height:32px;border-radius:9px;background:#fff;display:grid;place-items:center;font-weight:600;color:var(--ink)}
+.card.in .row{flex-wrap:wrap;gap:8px}.card.in .ctl{flex:1 1 100%}.card.in .incart{justify-content:space-between}
+@media(min-width:641px){.card.in .ctl{flex:0 0 auto}}
+.in-tag{display:block;margin:-2px 14px 12px;font-size:12px;font-weight:600;color:var(--amber-d);min-height:0}
+.in-tag:empty{display:none}
+.in-tag::before{content:"✓ "}
 .heart{position:absolute;top:18px;right:18px;z-index:2;display:flex;align-items:center;gap:4px;min-width:40px;height:40px;padding:0 10px;border:0;border-radius:20px;background:#ffffffe6;box-shadow:0 4px 12px #2d24201a;color:#b9aaa0;font-size:13px;font-weight:600}
 .heart svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .heart span:empty{display:none}
@@ -457,7 +467,13 @@ const byId=id=>P.find(p=>p.id===id);
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let cart={};
 try{const s=JSON.parse(localStorage.getItem("dmcart2")||"{}");if(s&&typeof s==="object")cart=s}catch(e){}
-const save=()=>{try{localStorage.setItem("dmcart2",JSON.stringify(cart))}catch(e){}};
+const save=()=>{try{localStorage.setItem("dmcart2",JSON.stringify(cart))}catch(e){}syncCards()};
+function cardCtl(p){const q=cart[p.id]||0,ok=sellable(p);
+  return q>0?`<div class="incart"><button data-dec="${p.id}" aria-label="Kamaytirish">−</button><output>${q}</output><button data-inc="${p.id}" aria-label="Koʻpaytirish" ${q>=maxQ(p)?"disabled":""}>+</button></div>`
+    :`<button class="plus" data-add="${p.id}" aria-label="${escH(p.name)} — savatchaga qoʻshish" ${ok?"":"disabled"}>+</button>`}
+function syncCards(){document.querySelectorAll(".card[data-id]").forEach(c=>{const p=byId(c.dataset.id);if(!p)return;const q=cart[p.id]||0;
+  c.classList.toggle("in",q>0);const slot=c.querySelector(".ctl");if(slot&&slot.dataset.q!==String(q)){slot.dataset.q=q;slot.innerHTML=cardCtl(p)}
+  const tag=c.querySelector(".in-tag");if(tag)tag.textContent=q>0?`Savatda · ${q} ${META[p.id].unit}`:""})}
 let filter="all",query="";
 
 function renderCats(){
@@ -479,11 +495,11 @@ function hearts(btn){const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.
     const a=-Math.PI/2+(k-2.5)*.45,d=40+Math.random()*24;
     h.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1)`,opacity:0}],{duration:650+Math.random()*200,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>h.remove()}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(!b)return;e.preventDefault();e.stopPropagation();toggleLike(b.dataset.like,b)},true);
-const cardHTML=p=>{const m=META[p.id],ok=sellable(p);return `<article class="card${ok||p.price<=0?"":" off"}" data-id="${p.id}" style="--tint:${m.tint}" tabindex="0" aria-label="${escH(p.name)}">
+const cardHTML=p=>{const m=META[p.id],ok=sellable(p);return `<article class="card${ok||p.price<=0?"":" off"}${cart[p.id]?" in":""}" data-id="${p.id}" style="--tint:${m.tint}" tabindex="0" aria-label="${escH(p.name)}">
     <div class="ph"><img src="${m.img}" alt="${escH(p.name)}" width="480" height="480" loading="lazy"></div>${heartHTML(p)}
     ${sellable(p)||p.price<=0?(p.stock!=null&&p.stock<=5&&p.stock>0?`<span class="sold few">${p.stock} ta qoldi</span>`:""):'<span class="sold">Tugagan</span>'}
     <div class="body"><h3>${escH(p.name)}</h3><span class="kr">${m.kr}</span>
-    <div class="row">${p.price>0?`<span class="price">${won(p.price)}</span>`:'<span class="soon">Narxi tez orada</span>'}<button class="plus" data-add="${p.id}" aria-label="${escH(p.name)} — savatchaga qoʻshish" ${ok?"":"disabled"}>+</button></div></div></article>`};
+    <div class="row">${p.price>0?`<span class="price">${won(p.price)}</span>`:'<span class="soon">Narxi tez orada</span>'}<span class="ctl" data-q="${cart[p.id]||0}">${cardCtl(p)}</span></div><span class="in-tag">${cart[p.id]?`Savatda · ${cart[p.id]} ${m.unit}`:""}</span></div></article>`};
 function renderGrid(){
   const q=query.toLowerCase();
   const list=P.filter(p=>(filter==="all"||META[p.id].cat===filter)&&(!q||(p.name+" "+META[p.id].kr).toLowerCase().includes(q)));
@@ -555,7 +571,9 @@ function renderFav(){const L=P.filter(p=>liked[p.id]);$("#favSub").textContent=L
   $("#favGrid").innerHTML=L.length?L.map(cardHTML).join(""):`<p class="empty">Hali hech narsa yoʻq. Mahsulotdagi ♡ belgisini bosing — u shu yerga tushadi.</p>`}
 $("#myBack").onclick=()=>{if(fromHome)history.back();else location.hash=""};
 addEventListener("hashchange",route);
-["#grid","#rel","#favGrid"].forEach(g=>{$(g).addEventListener("click",e=>{const add=e.target.closest("[data-add]");if(add){e.stopPropagation();add.classList.remove("pop");void add.offsetWidth;add.classList.add("pop");addToCart(add.dataset.add,1,add);return}
+["#grid","#rel","#favGrid"].forEach(g=>{$(g).addEventListener("click",e=>{
+  const inc=e.target.closest("[data-inc]"),dec=e.target.closest("[data-dec]");
+  if(inc||dec){e.stopPropagation();const id=(inc||dec).dataset[inc?"inc":"dec"];if(inc){addToCart(id,1,inc)}else{cart[id]=(cart[id]||0)-1;if(cart[id]<=0)delete cart[id];save();badge()}return}const add=e.target.closest("[data-add]");if(add){e.stopPropagation();add.classList.remove("pop");void add.offsetWidth;add.classList.add("pop");addToCart(add.dataset.add,1,add);return}
   const c=e.target.closest(".card");if(c)location.hash="p-"+c.dataset.id});
   $(g).addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("card"))location.hash="p-"+e.target.dataset.id})});
 
