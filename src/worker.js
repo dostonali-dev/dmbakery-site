@@ -62,11 +62,15 @@ export class Store extends DurableObject {
       try { this.sql.exec(`ALTER TABLE products ADD COLUMN ${col}`); } catch {}
     this.sql.exec(`CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT, data BLOB, updated INTEGER)`);
     this.sql.exec(`DELETE FROM products WHERE id = 'mix'`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`);
+    this.once = (key, fn) => { if (!this.sql.exec(`SELECT 1 FROM meta WHERE k = ?`, key).toArray().length) { fn(); this.sql.exec(`INSERT INTO meta (k, v) VALUES (?, '1')`, key); } };
     SEED.forEach((p, i) => {
       this.sql.exec(`INSERT OR IGNORE INTO products (id, name, price, available, sort) VALUES (?, ?, ?, 1, ?)`, p.id, p.name, p.price, i);
       this.sql.exec(`UPDATE products SET cat = ?, unit = ?, kr = ?, descr = ?, tint = ?, img = ? WHERE id = ? AND cat IS NULL`,
         p.cat, p.unit, p.kr, p.desc, p.tint, p.img, p.id);
     });
+    // bir martalik: ichimliklarga vaqtincha 1,500 won (keyin admin paneldan o'zgartiriladi)
+    this.once("drinks-1500", () => this.sql.exec(`UPDATE products SET price = 1500 WHERE cat = 'ichimlik' AND price = 0`));
   }
   imgsOf(p) { try { const a = JSON.parse(p.imgs || "null"); if (Array.isArray(a)) return a; } catch {} return p.img ? [p.img] : []; }
   products(all) {
