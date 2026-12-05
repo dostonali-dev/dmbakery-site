@@ -86,9 +86,14 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 .ed{width:min(520px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;padding:20px 22px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
 @media(min-width:700px){.ed{border-radius:28px}}
 .ed-h{display:flex;align-items:center;justify-content:space-between}.ed-h h2{font-size:24px}
-.ed-img{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.ed-img img{width:96px;height:96px;border-radius:20px;object-fit:cover;background:var(--peach2)}
-.pick{display:inline-flex;align-items:center;cursor:pointer}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.th{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--peach2);border:2px solid transparent;padding:0}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.main{border-color:var(--amber)}
+.th .tag{position:absolute;left:4px;bottom:4px;background:var(--amber);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px}
+.th .rm{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:#2d2420cc;color:#fff;font-size:16px;line-height:1;display:grid;place-items:center}
+.pick{aspect-ratio:1;border-radius:16px;border:2px dashed #d8c9bf;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:600;color:var(--amber-d);cursor:pointer;padding:4px}
+.pick b{display:block;font-size:24px;line-height:1}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ed select,.ed textarea{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);width:100%}
 .ed textarea{resize:vertical}
@@ -151,7 +156,8 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 <div class="layer" id="edL" hidden>
   <form class="ed" id="ed" role="dialog" aria-modal="true" aria-labelledby="edT" novalidate>
     <div class="ed-h"><h2 id="edT">Mahsulot</h2><button type="button" class="ghost" data-close>Yopish</button></div>
-    <div class="ed-img"><img id="edPrev" alt=""><label class="ghost pick">Rasm tanlash<input type="file" accept="image/*" id="edFile" hidden></label><span class="hint" id="edImgHint">Kvadrat rasm yaxshi koʻrinadi</span></div>
+    <div><span class="hint">Rasmlar (4 tagacha) — birinchisi asosiy. Asosiy qilish uchun rasmni bosing.</span>
+      <div class="gal" id="edGal"></div></div>
     <label>Nomi<input name="name" maxlength="60" required></label>
     <label>Koreyscha nomi <span class="hint">(ixtiyoriy)</span><input name="kr" maxlength="60"></label>
     <div class="two"><label>Kategoriya<select name="cat"></select></label><label>Birligi<select name="unit"></select></label></div>
@@ -222,35 +228,45 @@ function renderProducts(){
     <label class="s"><span class="hint">Soni</span><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-stock="${p.id}" value="${p.stock??""}" placeholder="∞" aria-label="${esc(p.name)} soni"></label>
     <label class="sw"><input type="checkbox" role="switch" data-av="${p.id}" ${p.available?"checked":""}>${p.available?"Sotuvda":"Tugagan"}</label></div>`).join(""):`<p class="empty">Hozircha mahsulot yoʻq.</p>`;
 }
-let edId=null,edBlob=null;
+let edId=null,gal=[];
 const edF=$("#ed");
 edF.cat.innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
 edF.unit.innerHTML=UNITS.map(u=>`<option>${u}</option>`).join("");
-function openEd(p){edId=p?p.id:null;edBlob=null;$("#edT").textContent=p?"Mahsulotni tahrirlash":"Yangi mahsulot";$("#edErr").textContent="";
+function renderGal(){const G=$("#edGal");
+  G.innerHTML=gal.map((g,i)=>`<div class="th${i===0?" main":""}" role="button" tabindex="0" data-main="${i}" aria-label="Asosiy qilish"><img src="${esc(g.url)}" alt="">${i===0?'<span class="tag">Asosiy</span>':""}<button type="button" class="rm" data-rm="${i}" aria-label="Rasmni olib tashlash">×</button></div>`).join("")+
+    (gal.length<4?`<label class="pick"><span><b>+</b>Rasm</span><input type="file" accept="image/*" multiple hidden id="edFile"></label>`:"");
+  const inp=$("#edFile");if(inp)inp.onchange=addFiles}
+function openEd(p){edId=p?p.id:null;$("#edT").textContent=p?"Mahsulotni tahrirlash":"Yangi mahsulot";$("#edErr").textContent="";
   edF.name.value=p?p.name:"";edF.kr.value=p?p.kr:"";edF.cat.value=p?p.cat:"pishiriq";edF.unit.value=p?p.unit:"dona";
   edF.price.value=p?p.price:"";edF.stock.value=p&&p.stock!==null?p.stock:"";edF.desc.value=p?p.desc:"";edF.available.checked=p?p.available:true;
-  $("#edPrev").src=p?imgOf(p):CATIMG.pishiriq;$("#edDel").hidden=!p;$("#edDel").classList.remove("sure");$("#edDel").textContent="Oʻchirish";
+  gal=(p?p.imgs||[]:[]).map(u=>({url:u,old:u}));renderGal();
+  $("#edDel").hidden=!p;$("#edDel").classList.remove("sure");$("#edDel").textContent="Oʻchirish";
   $("#edL").hidden=false;edF.name.focus()}
 function closeEd(){$("#edL").hidden=true}
 $("#edL").addEventListener("click",e=>{if(e.target.id==="edL"||e.target.closest("[data-close]"))closeEd()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#edL").hidden)closeEd()});
 $("#addProd").onclick=()=>openEd(null);
 $("#prods").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)openEd(products.find(p=>p.id===b.dataset.edit))});
-edF.cat.onchange=()=>{if(!edBlob&&!(edId&&products.find(p=>p.id===edId).img))$("#edPrev").src=CATIMG[edF.cat.value]};
-async function shrink(file){const bmp=await createImageBitmap(file);const M=800,k=Math.min(1,M/Math.max(bmp.width,bmp.height));
+$("#edGal").addEventListener("click",e=>{const rm=e.target.closest("[data-rm]");if(rm){gal.splice(+rm.dataset.rm,1);renderGal();return}
+  const t=e.target.closest("[data-main]");if(t&&+t.dataset.main>0){const [g]=gal.splice(+t.dataset.main,1);gal.unshift(g);renderGal()}});
+async function shrink(file){const bmp=await createImageBitmap(file);const M=900,k=Math.min(1,M/Math.max(bmp.width,bmp.height));
   const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
   let b=await new Promise(r=>c.toBlob(r,"image/webp",.85));if(!b||b.type!=="image/webp")b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return b}
-$("#edFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#edImgHint").textContent="Tayyorlanmoqda…";
-  try{edBlob=await shrink(f);$("#edPrev").src=URL.createObjectURL(edBlob);$("#edImgHint").textContent=Math.round(edBlob.size/1024)+" KB — saqlashda yuklanadi"}
-  catch(err){edBlob=null;$("#edImgHint").textContent="Bu rasmni ochib boʻlmadi, boshqasini tanlang"}e.target.value=""};
+async function addFiles(e){const files=[...e.target.files].slice(0,4-gal.length);
+  for(const f of files){try{const blob=await shrink(f);gal.push({url:URL.createObjectURL(blob),blob})}catch(err){toast("Bitta rasmni ochib boʻlmadi")}}
+  renderGal()}
 edF.addEventListener("submit",async e=>{e.preventDefault();const name=edF.name.value.trim();if(!name){$("#edErr").textContent="Nomini yozing.";edF.name.focus();return}
   const price=parseInt(edF.price.value.replace(/[^0-9]/g,"")||"0",10),sr=edF.stock.value.replace(/[^0-9]/g,"");
   const body={name,kr:edF.kr.value.trim(),cat:edF.cat.value,unit:edF.unit.value,desc:edF.desc.value.trim(),price,stock:sr===""?null:parseInt(sr,10),available:edF.available.checked};
   const btn=$("#edSave");btn.disabled=true;btn.textContent="Saqlanmoqda…";
-  try{let d=edId?await api("/api/admin/products/"+edId,body):await api("/api/admin/products",body);
-    if(edBlob)d=await api("/api/admin/products/"+d.product.id+"/image",edBlob);
+  try{let d=edId?await api("/api/admin/products/"+edId,body):await api("/api/admin/products",body);const pid=d.product.id;
+    const keep=new Set(gal.filter(g=>g.old).map(g=>g.old));
+    for(const u of d.product.imgs)if(!keep.has(u))d=await api("/api/admin/products/"+pid+"/image",{url:u},"DELETE");
+    for(const g of gal)if(g.blob){const before=new Set(d.product.imgs);d=await api("/api/admin/products/"+pid+"/image",g.blob);g.old=d.product.imgs.find(u=>!before.has(u))}
+    const order=gal.map(g=>g.old).filter(Boolean);
+    if(order.join()!==d.product.imgs.join())d=await api("/api/admin/products/"+pid,{imgs:order});
     const p=d.product;products=edId?products.map(x=>x.id===p.id?p:x):[...products,p];renderProducts();closeEd();toast(p.name+" — saqlandi")}
-  catch(err){$("#edErr").textContent=err.message==="rasm hajmi"?"Rasm juda katta.":"Saqlab boʻlmadi. Qayta urinib koʻring."}
+  catch(err){$("#edErr").textContent=err.message==="rasm hajmi"?"Rasm juda katta.":err.message==="rasmlar soni"?"Koʻpi bilan 4 ta rasm.":"Saqlab boʻlmadi. Qayta urinib koʻring."}
   finally{btn.disabled=false;btn.textContent="Saqlash"}});
 $("#edDel").onclick=async()=>{const b=$("#edDel");if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Rostdan oʻchirilsinmi?";return}
   try{await api("/api/admin/products/"+edId,null,"DELETE");const p=products.find(x=>x.id===edId);products=products.filter(x=>x.id!==edId);renderProducts();closeEd();toast((p?p.name:"Mahsulot")+" oʻchirildi")}

@@ -111,8 +111,15 @@ footer{padding:22px 0 calc(22px + env(safe-area-inset-bottom));color:var(--mute)
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 10px;border:0;border-radius:14px;background:#fff;font-weight:500;box-shadow:0 4px 12px #2d242010;margin:6px 0 14px}
 .back svg{width:20px;height:20px;color:var(--amber-d)}
 .pv-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-.pv-img{position:relative;border-radius:32px;background:var(--tint);padding:clamp(18px,3vw,34px)}
-.pv-img img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;box-shadow:0 22px 40px #2d24201f}
+.pv-img{position:relative;border-radius:32px;background:var(--tint);padding:clamp(18px,3vw,34px) clamp(18px,3vw,34px) 40px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px;box-shadow:0 22px 40px #2d24201f;outline:none}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:center}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:12px;min-height:8px}
+.dots i{width:8px;height:8px;border-radius:4px;background:#2d242030;transition:.2s}.dots i.on{width:22px;background:var(--amber)}
+.pv-img .nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:#ffffffe6;font-size:26px;line-height:1;color:var(--amber-d);box-shadow:0 4px 12px #2d242026}
+.pv-img .prev{left:10px}.pv-img .next{right:10px}
+@media(hover:none){.pv-img .nav{display:none}}
 .pv-img .stepper{bottom:-24px}
 .crumb{display:inline-block;font-size:13px;font-weight:600;color:var(--amber-d);background:#fff;border-radius:999px;padding:4px 12px}
 .pv-info h1{font-size:clamp(30px,4.4vw,46px);margin-top:10px;letter-spacing:-.02em}
@@ -268,7 +275,9 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
  <section id="pv" class="pv" hidden aria-labelledby="pvName">
   <button class="back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Orqaga</button>
   <div class="pv-grid">
-   <div class="pv-img" id="pvTop"><img id="pvImg" alt="">
+   <div class="pv-img" id="pvTop"><div class="track" id="pvTrack" tabindex="0" aria-label="Mahsulot rasmlari"></div>
+    <button class="nav prev" id="pvPrev" aria-label="Oldingi rasm" hidden>‹</button><button class="nav next" id="pvNext" aria-label="Keyingi rasm" hidden>›</button>
+    <div class="dots" id="pvDots"></div>
     <div class="stepper"><button data-q="-1" aria-label="Kamaytirish">−</button><output id="pvQ">1</output><button data-q="1" aria-label="Koʻpaytirish">+</button></div>
    </div>
    <div class="pv-info">
@@ -430,7 +439,11 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 let cur=null,pq=1;
 function pvUpdate(){const p=byId(cur);$("#pvQ").textContent=pq;$("#pvTot").textContent=p.price>0?won(pq*p.price):"—"}
 function showProduct(id){const p=byId(id),m=META[id];cur=id;pq=1;
-  $("#pvTop").style.setProperty("--tint",m.tint);$("#pvImg").src=m.img;$("#pvImg").alt=p.name;
+  $("#pvTop").style.setProperty("--tint",m.tint);
+  const imgs=(p.imgs&&p.imgs.length?p.imgs:[m.img]);
+  $("#pvTrack").innerHTML=imgs.map((u,i)=>`<img src="${escH(u)}" alt="${escH(p.name)}${imgs.length>1?` — ${i+1}-rasm`:""}"${i?' loading="lazy"':' id="pvImg"'}>`).join("");
+  $("#pvTrack").scrollLeft=0;$("#pvDots").innerHTML=imgs.length>1?imgs.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join(""):"";
+  $("#pvPrev").hidden=$("#pvNext").hidden=imgs.length<2;
   $("#pvCat").textContent=(CATS.find(c=>c.id===m.cat)||{name:""}).name;$("#pvName").textContent=p.name;$("#pvKr").textContent=m.kr;$("#pvDesc").textContent=m.desc;
   const pe=$("#pvPrice");pe.className="pv-price"+(p.price>0?"":" soon");pe.innerHTML=p.price>0?won(p.price)+" / "+m.unit+(p.stock!=null&&p.stock>0&&p.stock<=5?`<small class="left">Faqat ${p.stock} ta qoldi</small>`:""):"Narxi tez orada eʼlon qilinadi";
   $("#pvChips").innerHTML=m.chips.map(([b,t])=>`<div class="chip"><b>${b}</b>${t}</div>`).join("");
@@ -439,7 +452,11 @@ function showProduct(id){const p=byId(id),m=META[id];cur=id;pq=1;
   $("#rel").innerHTML=rel.map(cardHTML).join("");pvUpdate();
   document.title=p.name+" — DM Bakery"}
 document.querySelectorAll("#pv [data-q]").forEach(b=>b.onclick=()=>{pq=clamp(pq+ +b.dataset.q,1,Math.max(1,maxQ(byId(cur))));pvUpdate()});
-$("#pvAdd").onclick=()=>addToCart(cur,pq,$("#pvImg"));
+$("#pvAdd").onclick=()=>addToCart(cur,pq,$("#pvTrack"));
+const trk=$("#pvTrack"),slide=d=>{const n=trk.children.length,i=Math.round(trk.scrollLeft/trk.clientWidth);trk.scrollTo({left:Math.max(0,Math.min(n-1,i+d))*trk.clientWidth,behavior:"smooth"})};
+trk.addEventListener("scroll",()=>{const i=Math.round(trk.scrollLeft/trk.clientWidth);[...$("#pvDots").children].forEach((d,k)=>d.classList.toggle("on",k===i))},{passive:true});
+trk.addEventListener("keydown",e=>{if(e.key==="ArrowRight")slide(1);if(e.key==="ArrowLeft")slide(-1)});
+$("#pvPrev").onclick=()=>slide(-1);$("#pvNext").onclick=()=>slide(1);
 $("#back").onclick=()=>{if(fromHome)history.back();else location.hash=""};
 let fromHome=false,homeY=0;
 function route(){const h=location.hash.slice(1),id=h.startsWith("p-")?h.slice(2):"";

@@ -22,6 +22,7 @@ const CATS = ["pishiriq", "tort", "salat", "kolbasa", "ichimlik"];
 const UNITS = ["dona", "quti", "kg", "litr", "porsiya"];
 const TINTS = ["#ffe3e6", "#f4e6dc", "#e9f4dc", "#fff0d8", "#f6ece2", "#fbe9d4", "#efe8f8", "#e3f1f6"];
 const IMG_TYPES = ["image/webp", "image/jpeg", "image/png"];
+const MAX_IMGS = 4;
 const STATUSES = ["new", "cooking", "done", "cancelled"];
 
 const json = (o, status = 200) =>
@@ -37,7 +38,7 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT, price INTEGER, available INTEGER, sort INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER, name TEXT, phone TEXT,
       address TEXT, note TEXT, items TEXT, total INTEGER, status TEXT)`);
-    for (const col of ["stock INTEGER", "cat TEXT", "unit TEXT", "kr TEXT", "descr TEXT", "tint TEXT", "img TEXT", "deleted INTEGER DEFAULT 0"])
+    for (const col of ["stock INTEGER", "cat TEXT", "unit TEXT", "kr TEXT", "descr TEXT", "tint TEXT", "img TEXT", "deleted INTEGER DEFAULT 0", "imgs TEXT"])
       try { this.sql.exec(`ALTER TABLE products ADD COLUMN ${col}`); } catch {}
     this.sql.exec(`CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT, data BLOB, updated INTEGER)`);
     this.sql.exec(`DELETE FROM products WHERE id = 'mix'`);
@@ -47,10 +48,12 @@ export class Store extends DurableObject {
         p.cat, p.unit, p.kr, p.desc, p.tint, p.img, p.id);
     });
   }
+  imgsOf(p) { try { const a = JSON.parse(p.imgs || "null"); if (Array.isArray(a)) return a; } catch {} return p.img ? [p.img] : []; }
   products(all) {
     return this.sql.exec(`SELECT * FROM products ${all ? "" : "WHERE IFNULL(deleted, 0) = 0"} ORDER BY sort`).toArray()
       .map((p) => ({ id: p.id, name: p.name, price: p.price, available: !!p.available, stock: p.stock ?? null,
-        cat: p.cat || "pishiriq", unit: p.unit || "dona", kr: p.kr || "", desc: p.descr || "", tint: p.tint || "#fbeadb", img: p.img || "" }));
+        cat: p.cat || "pishiriq", unit: p.unit || "dona", kr: p.kr || "", desc: p.descr || "", tint: p.tint || "#fbeadb",
+        imgs: this.imgsOf(p), img: this.imgsOf(p)[0] || "" }));
   }
   one(id) { return this.products().find((p) => p.id === id) || null; }
   createProduct(d) {
@@ -62,15 +65,27 @@ export class Store extends DurableObject {
     return this.updateProduct(id, d);
   }
   deleteProduct(id) {
+    const p = this.one(id);
     const r = this.sql.exec(`UPDATE products SET deleted = 1, available = 0 WHERE id = ?`, id).rowsWritten;
-    this.sql.exec(`DELETE FROM images WHERE id = ?`, id);
+    if (p) for (const u of p.imgs) this.dropBlob(u);
     return r > 0;
   }
-  setImage(id, type, data) {
-    if (!this.one(id)) return null;
-    const v = Date.now();
-    this.sql.exec(`INSERT OR REPLACE INTO images (id, type, data, updated) VALUES (?, ?, ?, ?)`, id, type, data, v);
-    this.sql.exec(`UPDATE products SET img = ? WHERE id = ?`, `/img/${id}?v=${v}`, id);
+  saveImgs(id, list) { this.sql.exec(`UPDATE products SET imgs = ?, img = ? WHERE id = ?`, JSON.stringify(list), list[0] || "", id); }
+  dropBlob(url) { const m = String(url).match(/^\/img\/([a-z0-9]+)/); if (m) this.sql.exec(`DELETE FROM images WHERE id = ?`, m[1]); }
+  addImage(id, type, data) {
+    const p = this.one(id);
+    if (!p) return null;
+    if (p.imgs.length >= MAX_IMGS) return { error: "max" };
+    const key = id + "x" + Date.now().toString(36);
+    this.sql.exec(`INSERT OR REPLACE INTO images (id, type, data, updated) VALUES (?, ?, ?, ?)`, key, type, data, Date.now());
+    this.saveImgs(id, [...p.imgs, `/img/${key}`]);
+    return this.one(id);
+  }
+  removeImage(id, url) {
+    const p = this.one(id);
+    if (!p || !p.imgs.includes(url)) return null;
+    this.dropBlob(url);
+    this.saveImgs(id, p.imgs.filter((u) => u !== url));
     return this.one(id);
   }
   image(id) {
@@ -83,6 +98,10 @@ export class Store extends DurableObject {
     const txt = (k, max) => (typeof patch[k] === "string" ? clean(patch[k], max) : null);
     const name = txt("name", 60) || cur.name, kr = txt("kr", 60) ?? cur.kr, descr = txt("desc", 400) ?? cur.descr;
     const cat = CATS.includes(patch.cat) ? patch.cat : cur.cat, unit = UNITS.includes(patch.unit) ? patch.unit : cur.unit;
+    if (Array.isArray(patch.imgs)) { // faqat tartibni o'zgartirish
+      const have = this.imgsOf(cur), want = patch.imgs.map(String);
+      if (want.length === have.length && want.every((u) => have.includes(u))) this.saveImgs(id, want);
+    }
     this.sql.exec(`UPDATE products SET name = ?, kr = ?, descr = ?, cat = ?, unit = ? WHERE id = ?`, name, kr, descr, cat, unit, id);
     const price = Number.isInteger(patch.price) && patch.price >= 0 && patch.price < 1e7 ? patch.price : cur.price;
     const available = typeof patch.available === "boolean" ? (patch.available ? 1 : 0) : cur.available;
@@ -189,12 +208,18 @@ async function admin(request, env, store, path) {
     return json({ ok: true, product: await store.createProduct(d) });
   }
   let im = path.match(/^\/api\/admin\/products\/([a-z0-9]+)\/image$/);
+  if (im && m === "DELETE") {
+    const d = await request.json().catch(() => ({}));
+    const p = await store.removeImage(im[1], String(d.url || ""));
+    return p ? json({ ok: true, product: p }) : json({ ok: false }, 404);
+  }
   if (im && m === "POST") {
     const type = (request.headers.get("content-type") || "").split(";")[0];
     if (!IMG_TYPES.includes(type)) return json({ ok: false, error: "rasm turi" }, 415);
     const buf = await request.arrayBuffer();
     if (!buf.byteLength || buf.byteLength > 1500000) return json({ ok: false, error: "rasm hajmi" }, 413);
-    const p = await store.setImage(im[1], type, buf);
+    const p = await store.addImage(im[1], type, buf);
+    if (p && p.error) return json({ ok: false, error: "rasmlar soni" }, 409);
     return p ? json({ ok: true, product: p }) : json({ ok: false }, 404);
   }
   let mm = path.match(/^\/api\/admin\/orders\/(\d+)$/);
