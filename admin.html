@@ -94,6 +94,13 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 /* views */
 .view{padding:18px 0 48px}
 .hello h1{font-size:clamp(28px,4vw,38px)}.hello p{color:var(--mute);margin:4px 0 18px}
+.t5{grid-column:1/-1}.t5 .ti{background:#fff4d6;color:#c98a00}
+.until{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.until input{flex:1 1 180px}.until button{min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid #eadfd8;background:#fff;font-weight:600;font-size:13px}
+.rev{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px #2d24200d}.rev.hid{opacity:.55}
+.rev-h{display:flex;justify-content:space-between;gap:8px;align-items:center}.rev .st{color:#f5a623;letter-spacing:1px}.rev p{margin:6px 0}
+.rev img{max-width:180px;border-radius:12px;display:block;margin:6px 0}.rev small{color:#8a7b72}
+.rev-a{display:flex;gap:8px;margin-top:8px}.rev-a button{min-height:38px;padding:0 12px;border-radius:10px;border:1.5px solid #eadfd8;background:#fff;font-weight:600}.rev-a .del{color:#c0392b;border-color:#f3c7c1}
+.gift-box{grid-column:1/-1;background:#fff0f3;border:1.5px dashed #f2a6b8;border-radius:12px;padding:8px 10px;font-weight:600;color:#b2304f}.gift-box q{display:block;font-weight:400;color:#4d3f37;margin-top:2px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .tile{position:relative;display:grid;gap:4px;align-content:start;min-height:150px;padding:20px;border-radius:26px;background:#fff;text-decoration:none;color:var(--ink);border:2px solid #f3e6dc;box-shadow:0 10px 26px #2d24200d;transition:transform .15s,box-shadow .15s,border-color .15s}
 .tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--amber);box-shadow:0 16px 32px #f5a62326}
@@ -178,6 +185,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         <a class="tile t2" href="#mahsulotlar"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><b>Mahsulotlar</b><small id="tProd">—</small></a>
         <a class="tile t3" href="#kiritish"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><b>Mahsulot kiritish</b><small>Yangi mahsulot qoʻshish</small></a>
         <a class="tile t4" href="#hisobot"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><b>Hisobot</b><small id="tRep">—</small></a>
+        <a class="tile t5" href="#sharhlar"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><b>Sharhlar</b><small id="tRev">—</small></a>
       </nav>
     </section>
 
@@ -215,7 +223,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         <div class="two"><label>Narx (₩)<input name="price" inputmode="numeric" pattern="[0-9]*"></label><label>Soni <span class="hint">(boʻsh = ∞)</span><input name="stock" inputmode="numeric" pattern="[0-9]*" placeholder="∞"></label></div>
         <div class="sale-box">
           <label class="sw"><input type="checkbox" role="switch" name="saleon"> Chegirma (SALE)</label>
-          <div class="two" id="saleRow" hidden><label>Chegirma narxi (₩)<input name="sale" inputmode="numeric" pattern="[0-9]*"></label><div class="sale-prev" id="salePrev"></div></div>
+          <div class="two" id="saleRow" hidden><label>Chegirma narxi (₩)<input name="sale" inputmode="numeric" pattern="[0-9]*"></label><div class="sale-prev" id="salePrev"></div>
+            <label style="grid-column:1/-1">Chegirma tugash vaqti <span style="font-weight:400;color:#8a7b72">(ixtiyoriy — boʻlsa saytda «Kunning taklifi» taymeri chiqadi)</span>
+              <span class="until"><input type="datetime-local" name="until"><button type="button" data-h="3">+3 soat</button><button type="button" data-h="24">+1 kun</button><button type="button" data-h="0">Muddatsiz</button></span></label></div>
         </div>
         <label>Taʼrif<textarea name="desc" rows="3" maxlength="400"></textarea></label>
         <label class="sw"><input type="checkbox" role="switch" name="available"> Sotuvda</label>
@@ -225,6 +235,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     </section>
 
     <!-- REPORT -->
+    <section id="vReviews" class="view" hidden>
+      <div class="vh"><a class="back" href="#">‹ Menyu</a><h2>Sharhlar</h2></div>
+      <div id="revList"></div>
+    </section>
+
     <section id="vReport" class="view" hidden>
       <div class="vh"><a class="back" href="#">‹ Menyu</a><h2>Hisobot</h2></div>
       <div class="filters" id="rper"></div>
@@ -284,7 +299,7 @@ function renderOrders(){stats();
     <div class="oh"><b>#${o.id}</b><time>${fmtTime(o.created)}</time>
       <select data-id="${o.id}" aria-label="Holati">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.status?"selected":""}>${v}</option>`).join("")}</select></div>
     <div class="ob"><div><span class="k">Mijoz</span>${esc(o.name)}</div><div><span class="k">Telefon</span><a href="tel:${esc(o.phone.replace(/[^0-9+]/g,""))}">${esc(o.phone)}</a></div>
-      <div style="grid-column:1/-1"><span class="k">Manzil</span>${esc(o.address)}</div>${o.note?`<div style="grid-column:1/-1"><span class="k">Izoh</span>${esc(o.note)}</div>`:""}</div>
+      <div style="grid-column:1/-1"><span class="k">Manzil</span>${esc(o.address)}</div>${o.note?`<div style="grid-column:1/-1"><span class="k">Izoh</span>${esc(o.note)}</div>`:""}${o.gift?`<div class="gift-box">🎁 Sovgʻa — chiroyli qadoqlang${o.gift_msg?`<q>${esc(o.gift_msg)}</q>`:""}</div>`:""}</div>
     <div class="items">${o.items.map(i=>`<div><span>${esc(i.name)} × ${i.qty}${i.was?'<span class="sale-tag">SALE</span>':""}</span><span>${won(i.price*i.qty)}</span></div>`).join("")}${o.delivery?`<div><span>🚚 Pochta</span><span>${won(o.delivery)}</span></div>`:""}<div class="t"><span>Jami</span><span>${won(o.total)}</span></div></div>
     <div style="margin-top:10px">${o.receipt?`<button class="rc-btn" data-rc="${esc(o.receipt)}">🧾 Toʻlov chekini koʻrish</button>`:'<span class="rc-none">Chek yoʻq</span>'}</div>
   </article>`).join(""):`<p class="empty">${filter==="all"?"Hozircha buyurtma yoʻq.":"Bu holatda buyurtma yoʻq."}</p>`;
@@ -326,7 +341,7 @@ function renderGal(){const G=$("#edGal");
     (gal.length<4?`<label class="pick"><span><b>+</b>Rasm</span><input type="file" accept="image/*" multiple hidden id="edFile"></label>`:"");
   const inp=$("#edFile");if(inp)inp.onchange=addFiles}
 function fillEd(p){edId=p?p.id:null;$("#edT").textContent=p?"Mahsulotni tahrirlash":"Yangi mahsulot";$("#edErr").textContent="";
-  edF.saleon.checked=!!(p&&p.sale);edF.sale.value=p&&p.sale?p.sale:"";$("#saleRow").hidden=!edF.saleon.checked;salePrev();
+  edF.saleon.checked=!!(p&&p.sale);edF.sale.value=p&&p.sale?p.sale:"";edF.until.value=p&&p.sale&&p.saleUntil?toLocal(p.saleUntil):"";$("#saleRow").hidden=!edF.saleon.checked;salePrev();
   edF.name.value=p?p.name:"";edF.kr.value=p?p.kr:"";edF.cat.value=p?p.cat:"pishiriq";edF.unit.value=p?p.unit:"dona";
   edF.price.value=p?p.price:"";edF.stock.value=p&&p.stock!==null?p.stock:"";edF.desc.value=p?p.desc:"";edF.available.checked=p?p.available:true;
   gal=(p?p.imgs||[]:[]).map(u=>({url:u,old:u}));renderGal();
@@ -334,6 +349,8 @@ function fillEd(p){edId=p?p.id:null;$("#edT").textContent=p?"Mahsulotni tahrirla
 function closeEd(){location.hash="mahsulotlar"}
 function salePrev(){const pr=parseInt(edF.price.value.replace(/\D/g,"")||"0",10),sa=parseInt(edF.sale.value.replace(/\D/g,"")||"0",10);
   $("#salePrev").innerHTML=edF.saleon.checked&&pr>0&&sa>0?(sa<pr?`<s>${won(pr)}</s>${won(sa)} · −${Math.round((1-sa/pr)*100)}%`:"Chegirma narxi asl narxdan kam boʻlsin"):""}
+function toLocal(ms){const d=new Date(ms-new Date(ms).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)}
+document.querySelectorAll(".until [data-h]").forEach(b=>b.onclick=()=>{const h=+b.dataset.h;edF.until.value=h?toLocal(Date.now()+h*36e5):""});
 edF.saleon.onchange=()=>{$("#saleRow").hidden=!edF.saleon.checked;if(edF.saleon.checked)edF.sale.focus();salePrev()};
 edF.sale.oninput=salePrev;edF.price.oninput=salePrev;
 $("#prods").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)location.hash="tahrir-"+b.dataset.edit});
@@ -349,7 +366,9 @@ edF.addEventListener("submit",async e=>{e.preventDefault();const name=edF.name.v
   const price=parseInt(edF.price.value.replace(/[^0-9]/g,"")||"0",10),sr=edF.stock.value.replace(/[^0-9]/g,"");
   const sale=edF.saleon.checked?parseInt(edF.sale.value.replace(/[^0-9]/g,"")||"0",10):0;
   if(edF.saleon.checked&&!(sale>0&&sale<price)){$("#edErr").textContent="Chegirma narxi 0 dan katta va asl narxdan kam boʻlishi kerak.";edF.sale.focus();return}
-  const body={name,kr:edF.kr.value.trim(),cat:edF.cat.value,unit:edF.unit.value,desc:edF.desc.value.trim(),price,sale:sale||null,stock:sr===""?null:parseInt(sr,10),available:edF.available.checked};
+  const until=edF.saleon.checked&&edF.until.value?new Date(edF.until.value).getTime():null;
+  if(until&&until<=Date.now()){$("#edErr").textContent="Chegirma tugash vaqti kelajakda boʻlishi kerak.";edF.until.focus();return}
+  const body={name,kr:edF.kr.value.trim(),cat:edF.cat.value,unit:edF.unit.value,desc:edF.desc.value.trim(),price,sale:sale||null,saleUntil:until,stock:sr===""?null:parseInt(sr,10),available:edF.available.checked};
   const btn=$("#edSave");btn.disabled=true;btn.textContent="Saqlanmoqda…";
   try{let d=edId?await api("/api/admin/products/"+edId,body):await api("/api/admin/products",body);const pid=d.product.id;
     const keep=new Set(gal.filter(g=>g.old).map(g=>g.old));
@@ -372,12 +391,22 @@ $("#prods").addEventListener("change",async e=>{const t=e.target;let id,body;
   try{const d=await api("/api/admin/products/"+id,body);products=products.map(p=>p.id===id?d.product:p);renderProducts();toast(d.product.name+" — saqlandi")}catch(err){toast("Saqlab boʻlmadi");load()}});
 
 // ---- router
-const VIEWS={"":"vHome",buyurtmalar:"vOrders",mahsulotlar:"vProducts",kiritish:"vEdit",hisobot:"vReport"};
+const VIEWS={"":"vHome",buyurtmalar:"vOrders",mahsulotlar:"vProducts",kiritish:"vEdit",hisobot:"vReport",sharhlar:"vReviews"};
 function route(){$("#lb").hidden=true;const h=location.hash.slice(1);let v=VIEWS[h];
   if(h.startsWith("tahrir-")){const p=products.find(x=>x.id===h.slice(7));if(!p&&products.length){location.hash="mahsulotlar";return}v="vEdit";if(p)fillEd(p)}
   else if(h==="kiritish")fillEd(null);
   if(!v)v="vHome";document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==v);
-  if(v==="vReport")renderReport();scrollTo(0,0)}
+  if(v==="vReport")renderReport();if(v==="vReviews")loadReviews();scrollTo(0,0)}
+let reviews=[];
+async function loadReviews(){try{const d=await api("/api/admin/reviews");reviews=d.reviews;renderReviews()}catch(e){}}
+function renderReviews(){const nm=id=>(products.find(p=>p.id===id)||{name:"?"}).name;
+  $("#tRev").textContent=reviews.length?reviews.length+" ta · ★"+(reviews.reduce((a,r)=>a+r.rating,0)/reviews.length).toFixed(1):"Hali yoʻq";
+  $("#revList").innerHTML=reviews.length?reviews.map(r=>`<article class="rev${r.hidden?" hid":""}"><div class="rev-h"><b>${esc(r.name||"Mijoz")} · #${r.orderId}</b><span class="st">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span></div>
+    <small>${fmtTime(r.created)} · ${r.items.map(nm).map(esc).join(", ")}</small>${r.text?`<p>${esc(r.text)}</p>`:""}${r.img?`<img src="${esc(r.img)}" alt="">`:""}
+    <div class="rev-a"><button data-hide="${r.id}">${r.hidden?"👁 Koʻrsatish":"🙈 Yashirish"}</button><button class="del" data-del="${r.id}">🗑 Oʻchirish</button></div></article>`).join(""):'<p class="empty">Hali sharh yoʻq. Mijoz buyurtmasi «Yetkazildi» boʻlgach, baho qoldira oladi.</p>'}
+$("#revList").addEventListener("click",async e=>{const h=e.target.closest("[data-hide]"),d=e.target.closest("[data-del]");
+  try{if(h){const r=reviews.find(x=>x.id==h.dataset.hide);await api("/api/admin/reviews/"+r.id,{hidden:!r.hidden});r.hidden=!r.hidden;renderReviews()}
+    if(d&&confirm("Sharh oʻchirilsinmi?")){await api("/api/admin/reviews/"+d.dataset.del,null,"DELETE");reviews=reviews.filter(x=>x.id!=d.dataset.del);renderReviews();toast("Oʻchirildi")}}catch(err){toast("Xato")}});
 addEventListener("hashchange",route);
 // ---- report
 let rper="30";
@@ -406,7 +435,7 @@ async function load(manual){try{const[a,b]=await Promise.all([api("/api/admin/or
   const before=orders.length?Math.max(...orders.map(o=>o.id)):0;orders=a.orders;products=b.products;
   if(before&&orders.some(o=>o.id>before))toast("Yangi buyurtma keldi!");else if(manual)toast("Yangilandi");
   const firstLoad=!loaded;loaded=true;
-  renderOrders();if(!$("#vReport").hidden)renderReport();if(firstLoad)route();if(!document.activeElement||!(document.activeElement.dataset.price||document.activeElement.dataset.stock))renderProducts()}catch(err){if(err.message!=="401"&&manual)toast("Serverga ulanib boʻlmadi")}}
+  renderOrders();if(!$("#vReport").hidden)renderReport();if(firstLoad){route();loadReviews()}if(!document.activeElement||!(document.activeElement.dataset.price||document.activeElement.dataset.stock))renderProducts()}catch(err){if(err.message!=="401"&&manual)toast("Serverga ulanib boʻlmadi")}}
 function start(){$("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=$("#logout").hidden=false;load();clearInterval(timer);timer=setInterval(load,30000)}
 if(key)api("/api/admin/ping").then(start).catch(()=>{});
 }
