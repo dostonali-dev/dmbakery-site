@@ -315,7 +315,7 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
 
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#top"><span class="bn">DM <span>Bakery</span></span><span class="where"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Gyeongsan-si, South Korea</span></a>
+    <a class="brand" href="#" data-scroll="top"><span class="bn">DM <span>Bakery</span></span><span class="where"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Gyeongsan-si, South Korea</span></a>
     <span class="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Halal · Oilaviy bakery</span>
     <button class="icon" id="openFav" aria-label="Sevimlilar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span class="badge fav-b" id="favBadge"></span></button>
     <button class="icon" id="openMy" aria-label="Mening buyurtmalarim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>
@@ -330,7 +330,7 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
       <small>Halal · Oilaviy retsept</small>
       <h1>Bugun nima tatib koʻramiz?</h1>
       <p>Oreshka, rogalik, bulochka, ekler va vafli trubochka — oilaviy retsept bilan, qoʻlda tayyorlangan.</p>
-      <a class="btn" href="#menu">Menyuni koʻrish</a>
+      <a class="btn" href="#menu" data-scroll="menu">Menyuni koʻrish</a>
     </div>
     <a class="hero-img" id="heroImg" href="#menu" aria-label="Mahsulotni koʻrish"><img class="on" src="eklerchoco.webp" alt="Shokoladli ekler" width="800" height="800"><img alt="" width="800" height="800"><span class="hero-tag" id="heroTag"></span></a>
   </section>
@@ -733,6 +733,14 @@ function intro(){let seen=false;try{seen=localStorage.getItem("dmintro")==="skip
   addEventListener("keydown",function k(e){if(I.hidden){removeEventListener("keydown",k);return}if(e.key==="Escape")close();if(e.key==="ArrowRight")$("#inGo").click()});
   mark();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)raf=requestAnimationFrame(tick);$("#inGo").focus()}
 
+// sahifa har doim tepadan ochilsin
+try{history.scrollRestoration="manual"}catch(e){}
+if(/^#(menu|top)?$/.test(location.hash)){if(location.hash)history.replaceState(null,"",location.pathname+location.search);scrollTo(0,0)}
+addEventListener("pageshow",e=>{if(e.persisted&&!location.hash)scrollTo(0,0)});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-scroll]");if(!a)return;e.preventDefault();
+  if(location.hash&&location.hash!=="#")history.pushState(null,"",location.pathname+location.search),route();
+  const t=a.dataset.scroll==="top"?null:document.getElementById(a.dataset.scroll);t?t.scrollIntoView({behavior:"smooth"}):scrollTo({top:0,behavior:"smooth"})});
+addEventListener("popstate",()=>{if(!location.hash)route()});
 renderCats();renderGrid();badge();favBadge();route();intro();heroStart();loadProducts().then(heroStart);
 }
 </script>
