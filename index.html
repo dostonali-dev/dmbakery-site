@@ -581,7 +581,8 @@ const META={
   bulochka:{cat:"pishiriq",unit:"dona",kr:"불로치카",img:"bulochka.webp",tint:"#fbe9d4",chips:ONE,desc:"Yumshoq, tilla rang qobiqli bulochka."},
   ekler:{cat:"pishiriq",unit:"dona",kr:"에클레어",img:"ekler.webp",tint:"#fdf0e0",chips:ONE,desc:"Shakar kukuni sepilgan klassik ekler."},
   eklerchoco:{cat:"pishiriq",unit:"dona",kr:"초코 에클레어",img:"eklerchoco.webp",tint:"#f1e2d8",chips:ONE,desc:"Shokolad glazuri va oq shokolad chiziqlari bilan ekler."},
-  trubochka:{cat:"pishiriq",unit:"dona",kr:"와플 트루보치카",img:"trubochka.webp",tint:"#fbeadb",chips:ONE,desc:"Qarsildoq vafli trubochka."}
+  trubochka:{cat:"pishiriq",unit:"dona",kr:"와플 트루보치카",img:"trubochka.webp",tint:"#fbeadb",chips:ONE,desc:"Qarsildoq vafli trubochka."},
+  paxlava:{cat:"pishiriq",unit:"dona",kr:"파흘라바",img:"paxlava.webp",tint:"#f7e2c8",chips:ONE,desc:"Yongʻoq va mayiz bilan qatlamli paxlava, ustidan asal shirasi. Narxi 1 boʻlak uchun."}
 };
 let P=Object.keys(META).map(id=>({id,name:{qulupnay:"Qulupnay",shokolad:"Shokolad",pistachio:"Dubai pistachio",klassik:"Klassik",rogalik:"Rogalik",bulochka:"Bulochka",ekler:"Ekler",eklerchoco:"Ekler choco",trubochka:"Vafelniy trubochka"}[id],price:{qulupnay:4900,shokolad:5200,pistachio:6900,klassik:4900}[id]||0,available:true}));
 const eff=p=>p&&p.sale&&p.sale<p.price?p.sale:(p?p.price:0);

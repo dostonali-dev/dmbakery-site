@@ -17,6 +17,7 @@ const SEED = [
   { id: "ekler", name: "Ekler", price: 0, cat: "pishiriq", unit: "dona", kr: "에클레어", img: "/ekler.webp", tint: "#fdf0e0", desc: "Shakar kukuni sepilgan klassik ekler." },
   { id: "eklerchoco", name: "Ekler choco", price: 0, cat: "pishiriq", unit: "dona", kr: "초코 에클레어", img: "/eklerchoco.webp", tint: "#f1e2d8", desc: "Shokolad glazuri va oq shokolad chiziqlari bilan ekler." },
   { id: "trubochka", name: "Vafelniy trubochka", price: 0, cat: "pishiriq", unit: "dona", kr: "와플 트루보치카", img: "/trubochka.webp", tint: "#fbeadb", desc: "Qarsildoq vafli trubochka." },
+  { id: "paxlava", name: "Paxlava", price: 3000, cat: "pishiriq", unit: "dona", kr: "파흘라바", img: "/paxlava.webp", tint: "#f7e2c8", desc: "Yongʻoq va mayiz bilan qatlamli paxlava, ustidan asal shirasi. Narxi 1 boʻlak uchun." },
   // kolbasalar — narxini admin paneldan qo'ying
   { id: "finskaya", name: "Салями «Финская» 500 g", price: 0, cat: "kolbasa", unit: "dona", kr: "핀란드 살라미 500g", img: "/k_finskaya.webp", tint: "#f8e1dc", desc: "Yarim dudlangan salyami, toʻrli qobiqda. Nonushta va buterbrod uchun. 500 g." },
   { id: "doktorskaya", name: "Докторская 1 kg", price: 0, cat: "kolbasa", unit: "dona", kr: "독토르스카야 소시지 1kg", img: "/k_doktorskaya.webp", tint: "#f6e9e4", desc: "Lazzat Food. Qaynatilgan, yumshoq kolbasa, oliy nav. 1 kg." },
@@ -77,6 +78,7 @@ export class Store extends DurableObject {
         p.cat, p.unit, p.kr, p.desc, p.tint, p.img, p.id);
     });
     // bir martalik: ichimliklarga vaqtincha 1,500 won (keyin admin paneldan o'zgartiriladi)
+    this.once("paxlava-imgs", () => this.sql.exec(`UPDATE products SET imgs = ? WHERE id = 'paxlava'`, JSON.stringify(["/paxlava.webp", "/paxlava2.webp", "/paxlava3.webp"])));
     this.once("drinks-1500", () => this.sql.exec(`UPDATE products SET price = 1500 WHERE cat = 'ichimlik' AND price = 0`));
   }
   imgsOf(p) { try { const a = JSON.parse(p.imgs || "null"); if (Array.isArray(a)) return a; } catch {} return p.img ? [p.img] : []; }
