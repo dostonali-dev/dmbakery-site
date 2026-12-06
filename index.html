@@ -685,8 +685,8 @@ function showProduct(id){const p=byId(id),m=META[id];cur=id;pq=1;$("#pvHeart").i
   $("#pvTrack").scrollLeft=0;$("#pvDots").innerHTML=imgs.length>1?imgs.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join(""):"";
   $("#pvPrev").hidden=$("#pvNext").hidden=imgs.length<2;
   $("#pvCat").textContent=(CATS.find(c=>c.id===m.cat)||{name:""}).name;$("#pvName").textContent=pname(p);$("#pvKr").textContent=psub(p);$("#pvDesc").textContent=m.desc;
-  const pe=$("#pvPrice");pe.className="pv-price"+(p.price>0?"":" soon");pe.innerHTML=p.price>0?(pct(p)?`<s>${won(p.price)}</s> ${won(p.sale)} <span class="off-badge inl">−${pct(p)}%</span>`:won(p.price))+" / "+m.unit+(p.stock!=null&&p.stock>0&&p.stock<=5?`<small class="left">Faqat ${p.stock} ta qoldi</small>`:""):"Narxi tez orada eʼlon qilinadi";
-  $("#pvChips").innerHTML=m.chips.map(([b,t])=>`<div class="chip"><b>${b}</b>${t}</div>`).join("");
+  const pe=$("#pvPrice");pe.className="pv-price"+(p.price>0?"":" soon");pe.innerHTML=p.price>0?(pct(p)?`<s>${won(p.price)}</s> ${won(p.sale)} <span class="off-badge inl">−${pct(p)}%</span>`:won(p.price))+" / "+t(m.unit)+(p.stock!=null&&p.stock>0&&p.stock<=5?`<small class="left">${t(`Faqat ${p.stock} ta qoldi`)}</small>`:""):t("Narxi tez orada eʼlon qilinadi");
+  $("#pvChips").innerHTML=m.chips.map(([b,x])=>`<div class="chip"><b>${tr(b)}</b>${tr(x)}</div>`).join("");
   const ok=sellable(p);$("#pvAdd").disabled=!ok;$("#pvAdd").textContent=p.price<=0?"Tez orada":ok?"Savatchaga":"Hozircha tugagan";
   const rel=P.filter(x=>x.id!==id).sort((a,b)=>(META[b.id].cat===m.cat)-(META[a.id].cat===m.cat)).slice(0,4);
   $("#rel").innerHTML=rel.map(cardHTML).join("");pvUpdate();
@@ -877,7 +877,7 @@ $("#myForm").addEventListener("submit",e=>{e.preventDefault();const v=e.target.p
 $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#otext").textContent);toast("Buyurtma matni nusxalandi")}catch(e){toast("Matnni belgilab, qoʻlda nusxalang")}};
 
 async function loadProducts(){try{const r=await fetch("/api/products",{cache:"no-store"});const d=await r.json();
-  if(d.ok&&Number.isInteger(d.delivery))DELIVERY=d.delivery;if(d.ok&&d.also)ALSO=d.also;if(d.ok&&d.now)SKEW=d.now-Date.now();if(d.ok&&Array.isArray(d.products)){P=d.products;P.forEach(p=>{META[p.id]={cat:p.cat,unit:p.unit,kr:p.kr||"",img:p.img||((CATS.find(c=>c.id===p.cat)||CATS[0]).img),tint:p.tint||"#fbeadb",desc:p.desc||"",chips:chipsFor(p)}})}}catch(e){}renderCats();renderGrid();badge();favBadge();renderDeal();if(!$("#fav").hidden)renderFav();if(!$("#pv").hidden&&byId(cur))showProduct(cur);else if(location.hash.startsWith("#p-")&&$("#pv").hidden)route()}
+  if(d.ok&&Number.isInteger(d.delivery))DELIVERY=d.delivery;if(d.ok&&d.also)ALSO=d.also;if(d.ok&&d.now)SKEW=d.now-Date.now();if(d.ok&&Array.isArray(d.products)){P=d.products;P.forEach(p=>{META[p.id]={cat:p.cat,unit:p.unit,kr:p.kr||"",img:p.img||((CATS.find(c=>c.id===p.cat)||CATS[0]).img),tint:p.tint||"#fbeadb",desc:(LANG==="ko"&&p.descKo)||(LANG==="ru"&&p.descRu)||p.desc||"",chips:chipsFor(p)}})}}catch(e){}renderCats();renderGrid();badge();favBadge();renderDeal();if(!$("#fav").hidden)renderFav();if(!$("#pv").hidden&&byId(cur))showProduct(cur);else if(location.hash.startsWith("#p-")&&$("#pv").hidden)route()}
 // ---- kunning taklifi (taymerli chegirma)
 const hms=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s2=Math.floor(ms%6e4/1e3);return (h>47?Math.floor(h/24)+tf.days+" ":"")+[h>47?h%24:h,m,s2].map(v=>String(v).padStart(2,"0")).join(":")};
 function dealPick(){return P.filter(p=>p.sale&&p.saleUntil&&p.saleUntil>NOW()&&sellable(p)).sort((a,b)=>a.saleUntil-b.saleUntil)[0]}

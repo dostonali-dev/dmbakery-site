@@ -96,6 +96,7 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 .hello h1{font-size:clamp(28px,4vw,38px)}.hello p{color:var(--mute);margin:4px 0 18px}
 .t5{grid-column:1/-1}.t5 .ti{background:#fff4d6;color:#c98a00}
 .sale-hint{margin:4px 0 0;font-size:13px;color:#8a7b72}
+.i18n{border:1.5px dashed #eadfd8;border-radius:14px;padding:10px 12px;display:grid;gap:10px}.i18n summary{font-weight:600;cursor:pointer}.i18n summary span{font-weight:400;font-size:13px;color:#8a7b72}
 .until{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.until input{flex:1 1 180px}.until button{min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid #eadfd8;background:#fff;font-weight:600;font-size:13px}
 .rev{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px #2d24200d}.rev.hid{opacity:.55}
 .rev-h{display:flex;justify-content:space-between;gap:8px;align-items:center}.rev .st{color:#f5a623;letter-spacing:1px}.rev p{margin:6px 0}
@@ -231,6 +232,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
               <span class="until"><input type="datetime-local" name="until"><button type="button" data-h="3">+3 soat</button><button type="button" data-h="24">+1 kun</button><button type="button" data-h="0">Muddatsiz</button></span></label></div>
         </div>
         <label>Taʼrif<textarea name="desc" rows="3" maxlength="400"></textarea></label>
+        <details class="i18n"><summary>🌐 Taʼrif boshqa tillarda <span>(ixtiyoriy — boʻsh boʻlsa oʻzbekcha chiqadi)</span></summary>
+          <label>🇰🇷 Koreyscha<textarea name="descKo" rows="3" maxlength="400"></textarea></label>
+          <label>🇷🇺 Ruscha<textarea name="descRu" rows="3" maxlength="400"></textarea></label></details>
         <label class="sw"><input type="checkbox" role="switch" name="available"> Sotuvda</label>
         <p class="err" id="edErr" role="alert"></p>
         <div class="ed-f"><button type="button" class="del" id="edDel">Oʻchirish</button><button class="btn" id="edSave">Saqlash</button></div>
@@ -348,7 +352,7 @@ function renderGal(){const G=$("#edGal");
 function fillEd(p){edId=p?p.id:null;$("#edT").textContent=p?"Mahsulotni tahrirlash":"Yangi mahsulot";$("#edErr").textContent="";
   edF.saleon.checked=!!(p&&p.sale);edF.sale.value=p&&p.sale?p.sale:"";edF.until.value=p&&p.sale&&p.saleUntil?toLocal(p.saleUntil):"";$("#saleRow").hidden=!edF.saleon.checked;$("#saleHint").hidden=edF.saleon.checked;salePrev();
   edF.name.value=p?p.name:"";edF.kr.value=p?p.kr:"";edF.cat.value=p?p.cat:"pishiriq";edF.unit.value=p?p.unit:"dona";
-  edF.price.value=p?p.price:"";edF.stock.value=p&&p.stock!==null?p.stock:"";edF.desc.value=p?p.desc:"";edF.available.checked=p?p.available:true;
+  edF.price.value=p?p.price:"";edF.stock.value=p&&p.stock!==null?p.stock:"";edF.desc.value=p?p.desc:"";edF.descKo.value=p?p.descKo||"":"";edF.descRu.value=p?p.descRu||"":"";edF.querySelector(".i18n").open=false;edF.available.checked=p?p.available:true;
   gal=(p?p.imgs||[]:[]).map(u=>({url:u,old:u}));renderGal();
   $("#edDel").hidden=!p;$("#edDel").classList.remove("sure");$("#edDel").textContent="Oʻchirish"}
 function closeEd(){location.hash="mahsulotlar"}
@@ -373,7 +377,7 @@ edF.addEventListener("submit",async e=>{e.preventDefault();const name=edF.name.v
   if(edF.saleon.checked&&!(sale>0&&sale<price)){$("#edErr").textContent="Chegirma narxi 0 dan katta va asl narxdan kam boʻlishi kerak.";edF.sale.focus();return}
   const until=edF.saleon.checked&&edF.until.value?new Date(edF.until.value).getTime():null;
   if(until&&until<=Date.now()){$("#edErr").textContent="Chegirma tugash vaqti kelajakda boʻlishi kerak.";edF.until.focus();return}
-  const body={name,kr:edF.kr.value.trim(),cat:edF.cat.value,unit:edF.unit.value,desc:edF.desc.value.trim(),price,sale:sale||null,saleUntil:until,stock:sr===""?null:parseInt(sr,10),available:edF.available.checked};
+  const body={name,kr:edF.kr.value.trim(),cat:edF.cat.value,unit:edF.unit.value,desc:edF.desc.value.trim(),descKo:edF.descKo.value.trim(),descRu:edF.descRu.value.trim(),price,sale:sale||null,saleUntil:until,stock:sr===""?null:parseInt(sr,10),available:edF.available.checked};
   const btn=$("#edSave");btn.disabled=true;btn.textContent="Saqlanmoqda…";
   try{let d=edId?await api("/api/admin/products/"+edId,body):await api("/api/admin/products",body);const pid=d.product.id;
     const keep=new Set(gal.filter(g=>g.old).map(g=>g.old));

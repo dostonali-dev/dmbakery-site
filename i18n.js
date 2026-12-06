@@ -169,6 +169,17 @@
     ["Olib ketish vaqtini tanlang.", "픽업 시간을 선택해 주세요.", "Выберите время самовывоза."],
     ["Bepul", "무료", "Бесплатно"],
     ["🏠 Oʻzingiz olib ketasiz", "🏠 직접 픽업", "🏠 Самовывоз"],
+    ["1 qutida", "1박스", "в 1 коробке"],
+    ["mahsulot", "제품", "продукт"],
+    ["tayyorlanadi", "수제", "ручная работа"],
+    ["tayyor qadoq", "완제품 포장", "готовая упаковка"],
+    ["Original", "정품", "Оригинал"],
+    ["qadoqda", "포장", "в упаковке"],
+    ["saqlang", "보관", "хранить"],
+    ["narxi", "가격", "цена"],
+    ["kg", "kg", "кг"],
+    ["litr", "L", "л"],
+    ["porsiya", "인분", "порция"],
     ["SALE", "SALE", "SALE"],
   ];
   const LANGS = ["uz", "ko", "ru"];
@@ -178,7 +189,21 @@
   const i = LANGS.indexOf(lang), M = new Map(), BACK = new Map();
   for (const r of D) { M.set(r[0], r[i]); if (i) BACK.set(r[i], r[0]); }
   window.LANG = lang;
-  window.t = (s) => (i && M.has(s) ? M.get(s) : s);
+  // oʻzgaruvchili qoliplar: "4 dona", "1 quti", "Faqat 3 ta qoldi"
+  const PAT = [
+    [/^(\d+) dona$/, (n) => [`${n}개`, `${n} шт.`]],
+    [/^(\d+) quti$/, (n) => [`${n}박스`, `${n} кор.`]],
+    [/^(\d+) (kg|porsiya)$/, (n, u) => u === "kg" ? [`${n}kg`, `${n} кг`] : [`${n}인분`, `${n} порц.`]],
+    [/^Faqat (\d+) ta qoldi$/, (n) => [`${n}개 남음`, `Осталось ${n} шт.`]],
+  ];
+  const tx = (s) => {
+    if (!i) return null;
+    if (M.has(s)) return M.get(s);
+    for (const [re, f] of PAT) { const m = s.match(re); if (m) return f(...m.slice(1))[i - 1]; }
+    return null;
+  };
+  window.t = (s) => tx(s) ?? s;
+  window.tr = window.t;
   window.tf = { // jumlalar ichida oʻzgaruvchi bor
     added: (q, u, n) => lang === "ko" ? `「${n}」 ${q}${t(u)} 담았어요` : lang === "ru" ? `«${n}» ${q} ${t(u)} — в корзине` : `Savatchaga ${q} ${u} «${n}» qoʻshildi`,
     left: (n, q) => lang === "ko" ? `죄송해요, 「${n}」은(는) ${q}개만 남았어요` : lang === "ru" ? `Извините, «${n}» осталось только ${q}` : `Kechirasiz, «${n}» faqat ${q} ta qoldi`,
@@ -193,7 +218,7 @@
   // matn tugunlarini tarjima qilish (dinamik qoʻshilganlari ham)
   const tr = (node) => {
     const raw = node.nodeValue, s = raw.replace(/\s+/g, " ").trim();
-    if (s && M.has(s)) { const v = M.get(s); if (v !== s) node.nodeValue = raw.replace(raw.trim(), v); }
+    const v = s && tx(s); if (v && v !== s) node.nodeValue = raw.replace(raw.trim(), v);
   };
   const ATTR = ["placeholder", "aria-label", "title", "alt"];
   const trEl = (el) => { for (const a of ATTR) { const v = el.getAttribute && el.getAttribute(a); if (v && M.has(v.trim())) el.setAttribute(a, M.get(v.trim())); } };
