@@ -12,10 +12,10 @@ const SEED = [
   { id: "shokolad", name: "Shokolad", price: 5200, cat: "pishiriq", unit: "quti", kr: "오레슈카 초콜릿맛", img: "/shokolad.webp", tint: "#f4e6dc", desc: "Shokolad taʼmli oreshka. " + OR },
   { id: "pistachio", name: "Dubai pistachio", price: 6900, cat: "pishiriq", unit: "quti", kr: "오레슈카 두바이 피스타치오맛", img: "/pistachio.webp", tint: "#e9f4dc", desc: "Dubai pistachio taʼmli oreshka. " + OR },
   { id: "klassik", name: "Klassik", price: 4900, cat: "pishiriq", unit: "quti", kr: "오레슈카 클래식맛", img: "/klassik.webp", tint: "#fff0d8", desc: "Klassik taʼmli oreshka. " + OR },
-  { id: "rogalik", name: "Rogalik", price: 0, cat: "pishiriq", unit: "dona", kr: "로갈릭", img: "/rogalik.webp", tint: "#f6ece2", desc: "Oilaviy retsept bilan qoʻlda tayyorlangan rogalik." },
-  { id: "bulochka", name: "Bulochka", price: 0, cat: "pishiriq", unit: "dona", kr: "불로치카", img: "/bulochka.webp", tint: "#fbe9d4", desc: "Yumshoq, tilla rang qobiqli bulochka." },
-  { id: "ekler", name: "Ekler", price: 0, cat: "pishiriq", unit: "dona", kr: "에클레어", img: "/ekler.webp", tint: "#fdf0e0", desc: "Shakar kukuni sepilgan klassik ekler." },
-  { id: "eklerchoco", name: "Ekler choco", price: 0, cat: "pishiriq", unit: "dona", kr: "초코 에클레어", img: "/eklerchoco.webp", tint: "#f1e2d8", desc: "Shokolad glazuri va oq shokolad chiziqlari bilan ekler." },
+  { id: "rogalik", name: "Rogalik", price: 5000, cat: "pishiriq", unit: "quti", kr: "로갈릭", img: "/rogalik_box.webp", tint: "#f6ece2", desc: "Oilaviy retsept bilan qoʻlda tayyorlangan rogalik, shakar kukuni sepilgan. Bir qutida 4 dona." },
+  { id: "bulochka", name: "Bulochka", price: 4000, cat: "pishiriq", unit: "quti", kr: "불로치카", img: "/bulochka_box.webp", tint: "#fbe9d4", desc: "Yumshoq, tilla rang qobiqli bulochka. Bir qutida 4 dona." },
+  { id: "ekler", name: "Ekler", price: 5000, cat: "pishiriq", unit: "quti", kr: "에클레어", img: "/ekler_box.webp", tint: "#fdf0e0", desc: "Shakar kukuni sepilgan klassik ekler, ichi krem. Bir qutida 3 dona." },
+  { id: "eklerchoco", name: "Ekler choco", price: 0, cat: "pishiriq", unit: "quti", kr: "초코 에클레어", img: "/eklerchoco_box.webp", tint: "#f1e2d8", desc: "Shokolad glazuri va oq shokolad chiziqlari bilan ekler. Bir qutida 3 dona." },
   { id: "trubochka", name: "Vafelniy trubochka", price: 0, cat: "pishiriq", unit: "dona", kr: "와플 트루보치카", img: "/trubochka.webp", tint: "#fbeadb", desc: "Qarsildoq vafli trubochka." },
   { id: "paxlava", name: "Paxlava", price: 3000, cat: "pishiriq", unit: "dona", kr: "파흘라바", img: "/paxlava.webp", tint: "#f7e2c8", desc: "Yongʻoq va mayiz bilan qatlamli paxlava, ustidan asal shirasi. Narxi 1 boʻlak uchun." },
   // kolbasalar — narxini admin paneldan qo'ying
@@ -79,6 +79,22 @@ export class Store extends DurableObject {
     });
     // bir martalik: ichimliklarga vaqtincha 1,500 won (keyin admin paneldan o'zgartiriladi)
     this.once("paxlava-imgs", () => this.sql.exec(`UPDATE products SET imgs = ? WHERE id = 'paxlava'`, JSON.stringify(["/paxlava.webp", "/paxlava2.webp", "/paxlava3.webp"])));
+    // bir martalik: qutidagi pishiriqlar — asosiy rasm yopiq quti, narx, birlik
+    this.once("boxes-1", () => {
+      for (const [id, price, desc, add] of [
+      ["rogalik", 5000, "Oilaviy retsept bilan qoʻlda tayyorlangan rogalik, shakar kukuni sepilgan. Bir qutida 4 dona.", ["/rogalik_box.webp", "/rogalik_open.webp"]],
+      ["bulochka", 4000, "Yumshoq, tilla rang qobiqli bulochka. Bir qutida 4 dona.", ["/bulochka_box.webp", "/bulochka_open.webp"]],
+      ["ekler", 5000, "Shakar kukuni sepilgan klassik ekler, ichi krem. Bir qutida 3 dona.", ["/ekler_box.webp", "/ekler_open.webp"]],
+      ["eklerchoco", null, "Shokolad glazuri va oq shokolad chiziqlari bilan ekler. Bir qutida 3 dona.", ["/eklerchoco_box.webp", "/eklerchoco_open.webp"]],
+      ]) {
+        const p = this.sql.exec(`SELECT img, imgs FROM products WHERE id = ?`, id).toArray()[0];
+        if (!p) continue;
+        const old = this.imgsOf(p).filter((u) => !add.includes(u));
+        const list = [...add, ...old].slice(0, MAX_IMGS);
+        this.sql.exec(`UPDATE products SET imgs = ?, img = ?, unit = 'quti', descr = ? WHERE id = ?`, JSON.stringify(list), list[0], desc, id);
+        if (price) this.sql.exec(`UPDATE products SET price = ? WHERE id = ?`, price, id);
+      }
+    });
     this.once("drinks-1500", () => this.sql.exec(`UPDATE products SET price = 1500 WHERE cat = 'ichimlik' AND price = 0`));
   }
   imgsOf(p) { try { const a = JSON.parse(p.imgs || "null"); if (Array.isArray(a)) return a; } catch {} return p.img ? [p.img] : []; }
