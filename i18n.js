@@ -156,6 +156,19 @@
     ["Hammasi", "전체", "Все"],
     ["Olib tashlash", "삭제", "Удалить"],
     ["Mahsulotlar soni", "상품 수", "Товары"],
+    ["Qabul qilish usuli", "수령 방법", "Способ получения"],
+    ["Yetkazib berish", "배송", "Доставка"],
+    ["Uyingizdan olaman", "직접 픽업", "Заберу сам"],
+    ["Qachon olib ketasiz?", "언제 픽업하시나요?", "Когда заберёте?"],
+    ["Olib ketish vaqti", "픽업 시간", "Время самовывоза"],
+    ["📍 Manzilni buyurtmadan keyin sizga yuboramiz. Olib ketishda pochta puli olinmaydi.", "📍 주문 후 픽업 주소를 보내 드려요. 픽업은 배송비가 없어요.", "📍 Адрес пришлём после заказа. При самовывозе доставка бесплатна."],
+    ["Bugun", "오늘", "Сегодня"],
+    ["Ertaga", "내일", "Завтра"],
+    ["Indinga", "모레", "Послезавтра"],
+    ["Vaqtni tanlang", "시간 선택", "Выберите время"],
+    ["Olib ketish vaqtini tanlang.", "픽업 시간을 선택해 주세요.", "Выберите время самовывоза."],
+    ["Bepul", "무료", "Бесплатно"],
+    ["🏠 Oʻzingiz olib ketasiz", "🏠 직접 픽업", "🏠 Самовывоз"],
     ["SALE", "SALE", "SALE"],
   ];
   const LANGS = ["uz", "ko", "ru"];
@@ -172,6 +185,7 @@
     count: (n) => lang === "ko" ? `${n}개 상품` : lang === "ru" ? `${n} товаров` : `${n} ta mahsulot`,
     liked: (n) => lang === "ko" ? `찜한 상품 ${n}개` : lang === "ru" ? `В избранном: ${n}` : `${n} ta mahsulot yoqqan`,
     inCart: (q, u) => lang === "ko" ? `장바구니 · ${q}${t(u)}` : lang === "ru" ? `В корзине · ${q} ${t(u)}` : `Savatda · ${q} ${u}`,
+    pickDone: (id, w) => lang === "ko" ? `주문 #${id} 접수 완료! ${w}에 준비해 둘게요. 픽업 주소를 곧 보내 드려요.` : lang === "ru" ? `Заказ #${id} принят! Приготовим к ${w}. Адрес скоро пришлём.` : `Buyurtma #${id} qabul qilindi! ${w} ga tayyorlab qoʻyamiz. Manzilni tez orada sizga yuboramiz.`,
     days: lang === "ko" ? "일" : lang === "ru" ? "д" : "k",
   };
   document.documentElement.lang = lang;
