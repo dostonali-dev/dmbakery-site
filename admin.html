@@ -95,6 +95,7 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 .view{padding:18px 0 48px}
 .hello h1{font-size:clamp(28px,4vw,38px)}.hello p{color:var(--mute);margin:4px 0 18px}
 .t5{grid-column:1/-1}.t5 .ti{background:#fff4d6;color:#c98a00}
+.sale-hint{margin:4px 0 0;font-size:13px;color:#8a7b72}
 .until{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.until input{flex:1 1 180px}.until button{min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid #eadfd8;background:#fff;font-weight:600;font-size:13px}
 .rev{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px #2d24200d}.rev.hid{opacity:.55}
 .rev-h{display:flex;justify-content:space-between;gap:8px;align-items:center}.rev .st{color:#f5a623;letter-spacing:1px}.rev p{margin:6px 0}
@@ -224,6 +225,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         <div class="two"><label>Narx (₩)<input name="price" inputmode="numeric" pattern="[0-9]*"></label><label>Soni <span class="hint">(boʻsh = ∞)</span><input name="stock" inputmode="numeric" pattern="[0-9]*" placeholder="∞"></label></div>
         <div class="sale-box">
           <label class="sw"><input type="checkbox" role="switch" name="saleon"> Chegirma (SALE)</label>
+          <p class="sale-hint" id="saleHint">Yoqsangiz: chegirma narxi va <b>tugash vaqti</b> (taymer) chiqadi</p>
           <div class="two" id="saleRow" hidden><label>Chegirma narxi (₩)<input name="sale" inputmode="numeric" pattern="[0-9]*"></label><div class="sale-prev" id="salePrev"></div>
             <label style="grid-column:1/-1">Chegirma tugash vaqti <span style="font-weight:400;color:#8a7b72">(ixtiyoriy — boʻlsa saytda «Kunning taklifi» taymeri chiqadi)</span>
               <span class="until"><input type="datetime-local" name="until"><button type="button" data-h="3">+3 soat</button><button type="button" data-h="24">+1 kun</button><button type="button" data-h="0">Muddatsiz</button></span></label></div>
@@ -344,7 +346,7 @@ function renderGal(){const G=$("#edGal");
     (gal.length<4?`<label class="pick"><span><b>+</b>Rasm</span><input type="file" accept="image/*" multiple hidden id="edFile"></label>`:"");
   const inp=$("#edFile");if(inp)inp.onchange=addFiles}
 function fillEd(p){edId=p?p.id:null;$("#edT").textContent=p?"Mahsulotni tahrirlash":"Yangi mahsulot";$("#edErr").textContent="";
-  edF.saleon.checked=!!(p&&p.sale);edF.sale.value=p&&p.sale?p.sale:"";edF.until.value=p&&p.sale&&p.saleUntil?toLocal(p.saleUntil):"";$("#saleRow").hidden=!edF.saleon.checked;salePrev();
+  edF.saleon.checked=!!(p&&p.sale);edF.sale.value=p&&p.sale?p.sale:"";edF.until.value=p&&p.sale&&p.saleUntil?toLocal(p.saleUntil):"";$("#saleRow").hidden=!edF.saleon.checked;$("#saleHint").hidden=edF.saleon.checked;salePrev();
   edF.name.value=p?p.name:"";edF.kr.value=p?p.kr:"";edF.cat.value=p?p.cat:"pishiriq";edF.unit.value=p?p.unit:"dona";
   edF.price.value=p?p.price:"";edF.stock.value=p&&p.stock!==null?p.stock:"";edF.desc.value=p?p.desc:"";edF.available.checked=p?p.available:true;
   gal=(p?p.imgs||[]:[]).map(u=>({url:u,old:u}));renderGal();
@@ -354,7 +356,7 @@ function salePrev(){const pr=parseInt(edF.price.value.replace(/\D/g,"")||"0",10)
   $("#salePrev").innerHTML=edF.saleon.checked&&pr>0&&sa>0?(sa<pr?`<s>${won(pr)}</s>${won(sa)} · −${Math.round((1-sa/pr)*100)}%`:"Chegirma narxi asl narxdan kam boʻlsin"):""}
 function toLocal(ms){const d=new Date(ms-new Date(ms).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)}
 document.querySelectorAll(".until [data-h]").forEach(b=>b.onclick=()=>{const h=+b.dataset.h;edF.until.value=h?toLocal(Date.now()+h*36e5):""});
-edF.saleon.onchange=()=>{$("#saleRow").hidden=!edF.saleon.checked;if(edF.saleon.checked)edF.sale.focus();salePrev()};
+edF.saleon.onchange=()=>{$("#saleRow").hidden=!edF.saleon.checked;$("#saleHint").hidden=edF.saleon.checked;if(edF.saleon.checked)edF.sale.focus();salePrev()};
 edF.sale.oninput=salePrev;edF.price.oninput=salePrev;
 $("#prods").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)location.hash="tahrir-"+b.dataset.edit});
 $("#edGal").addEventListener("click",e=>{const rm=e.target.closest("[data-rm]");if(rm){gal.splice(+rm.dataset.rm,1);renderGal();return}

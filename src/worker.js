@@ -443,6 +443,10 @@ export default {
       if (p.startsWith("/api/admin/")) return admin(request, env, store, p);
       return json({ ok: false, error: "not found" }, 404);
     }
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    const ct = res.headers.get("content-type") || "";
+    if (!/text\/html|javascript/.test(ct)) return res;
+    const h = new Headers(res.headers); h.set("cache-control", "no-cache"); // telefon har doim yangi versiyani olsin
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   },
 };
