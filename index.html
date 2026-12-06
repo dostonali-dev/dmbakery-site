@@ -569,6 +569,13 @@ const CATS=[
   {id:"kolbasa",name:"Kolbasalar",img:"cat_kolbasa.webp"},
   {id:"ichimlik",name:"Ichimliklar",img:"cat_ichimlik.webp"}
 ];
+function chipsFor(p){const d=p.desc||"",n=(d.match(/(\d+)\s*dona/)||[])[1];
+  if(p.cat==="ichimlik")return DRINK;if(p.cat==="kolbasa")return KOLB;
+  if(/oreshka/i.test(d)&&/130\s*g/.test(d))return OR; // faqat oreshkada 7 dona · 130 g
+  if(p.unit==="quti")return n?BOX(n):[["1 quti","tayyor qadoq"],["Yangi","har kuni"],["Halal","mahsulot"]];
+  if(p.unit==="kg")return [["1 kg","narxi"],["Yangi","har kuni"],["Halal","mahsulot"]];
+  if(p.unit==="porsiya")return [["1 porsiya","narxi"],["Yangi","har kuni"],["Halal","mahsulot"]];
+  return ONE}
 const BOX=n=>[[n+" dona","1 qutida"],["Yangi","har kuni"],["Halal","mahsulot"]];
 const OR=[["7 dona","1 qutida"],["130 g","± 5 g"],["Halal","mahsulot"]], ONE=[["Yangi","har kuni"],["Qoʻlda","tayyorlanadi"],["Halal","mahsulot"]];
 const DRINK=[["1 dona","narxi"],["Original","qadoqda"],["Sovuq","ichish yaxshi"]];
@@ -870,7 +877,7 @@ $("#myForm").addEventListener("submit",e=>{e.preventDefault();const v=e.target.p
 $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#otext").textContent);toast("Buyurtma matni nusxalandi")}catch(e){toast("Matnni belgilab, qoʻlda nusxalang")}};
 
 async function loadProducts(){try{const r=await fetch("/api/products",{cache:"no-store"});const d=await r.json();
-  if(d.ok&&Number.isInteger(d.delivery))DELIVERY=d.delivery;if(d.ok&&d.also)ALSO=d.also;if(d.ok&&d.now)SKEW=d.now-Date.now();if(d.ok&&Array.isArray(d.products)){P=d.products;P.forEach(p=>{META[p.id]={cat:p.cat,unit:p.unit,kr:p.kr||"",img:p.img||((CATS.find(c=>c.id===p.cat)||CATS[0]).img),tint:p.tint||"#fbeadb",desc:p.desc||"",chips:p.cat==="ichimlik"?DRINK:p.cat==="kolbasa"?KOLB:p.unit==="quti"?(/oreshka/i.test(p.desc||"")||!/(\d+)\s*dona/.test(p.desc||"")?OR:BOX(RegExp.$1)):ONE}})}}catch(e){}renderCats();renderGrid();badge();favBadge();renderDeal();if(!$("#fav").hidden)renderFav();if(!$("#pv").hidden&&byId(cur))showProduct(cur);else if(location.hash.startsWith("#p-")&&$("#pv").hidden)route()}
+  if(d.ok&&Number.isInteger(d.delivery))DELIVERY=d.delivery;if(d.ok&&d.also)ALSO=d.also;if(d.ok&&d.now)SKEW=d.now-Date.now();if(d.ok&&Array.isArray(d.products)){P=d.products;P.forEach(p=>{META[p.id]={cat:p.cat,unit:p.unit,kr:p.kr||"",img:p.img||((CATS.find(c=>c.id===p.cat)||CATS[0]).img),tint:p.tint||"#fbeadb",desc:p.desc||"",chips:chipsFor(p)}})}}catch(e){}renderCats();renderGrid();badge();favBadge();renderDeal();if(!$("#fav").hidden)renderFav();if(!$("#pv").hidden&&byId(cur))showProduct(cur);else if(location.hash.startsWith("#p-")&&$("#pv").hidden)route()}
 // ---- kunning taklifi (taymerli chegirma)
 const hms=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s2=Math.floor(ms%6e4/1e3);return (h>47?Math.floor(h/24)+tf.days+" ":"")+[h>47?h%24:h,m,s2].map(v=>String(v).padStart(2,"0")).join(":")};
 function dealPick(){return P.filter(p=>p.sale&&p.saleUntil&&p.saleUntil>NOW()&&sellable(p)).sort((a,b)=>a.saleUntil-b.saleUntil)[0]}
