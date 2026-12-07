@@ -257,7 +257,7 @@ footer{padding:22px 0 calc(96px + env(safe-area-inset-bottom));color:var(--mute)
 
 /* sheets */
 .layer{position:fixed;inset:0;z-index:40;background:#2d242066;display:flex;align-items:flex-end;justify-content:center}
-.sheet{position:relative;width:min(520px,100%);max-height:94vh;overflow:auto;background:var(--peach2);border-radius:32px 32px 0 0;animation:up .28s ease-out;padding-bottom:env(safe-area-inset-bottom)}
+.sheet{position:relative;width:min(520px,100%);max-height:94vh;max-height:94dvh;overflow:auto;background:var(--peach2);border-radius:32px 32px 0 0;animation:up .28s ease-out;padding-bottom:env(safe-area-inset-bottom)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @media(min-width:700px){.layer{align-items:center}.sheet{border-radius:32px;max-height:90vh}}
 .x{position:absolute;top:16px;left:16px;z-index:2;width:44px;height:44px;border:0;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 12px #2d242014}
@@ -850,7 +850,7 @@ function renderPick(){const names=[t("Bugun"),t("Ertaga"),t("Indinga")];
   sel.innerHTML=`<option value="">${t("Vaqtni tanlang")}</option>`+L.map(v=>`<option${v===keep?" selected":""}>${v}</option>`).join("")}
 function setMode(p){PICKUP=p;document.querySelectorAll(".mode [data-mode]").forEach(b=>{const on=(b.dataset.mode==="pick")===p;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
   $("#pickBox").hidden=!p;$("#addrBlock").hidden=p;if(p)renderPick();
-  const open=!$("#oform").hidden;renderCart();if(open){$("#checkout").hidden=true;$("#oform").hidden=false}}
+  const open=!$("#oform").hidden;renderCart();if(open){$("#checkout").hidden=true;$("#oform").hidden=false;$("#alsoBox").hidden=true}}
 document.querySelector(".mode").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){setMode(b.dataset.mode==="pick");$("#ferr").textContent=""}};
 $("#pickDays").onclick=e=>{const b=e.target.closest("[data-day]");if(!b)return;pickDay=+b.dataset.day;renderPick()};
 $("#addrManual").onclick=()=>{const on=!$("#addrManual").dataset.on;manualAddr(on);if(on)$("#oform").address.focus()};
@@ -865,7 +865,11 @@ $("#addrBtn").onclick=async()=>{const wrap=$("#addrWrap");
       setAddr(road+extra,d.zonecode);wrap.hidden=true;$("#oform").addrDetail.focus()}}).embed($("#addrEmbed"));
   wrap.scrollIntoView({block:"nearest"})};
 $("#addrClose").onclick=()=>{$("#addrWrap").hidden=true};
-$("#checkout").onclick=()=>{$("#checkout").hidden=true;$("#oform").hidden=false;fillForm();const F=$("#oform");(F.name.value?F.addrDetail:F.name).focus()};
+$("#checkout").onclick=()=>{$("#checkout").hidden=true;$("#oform").hidden=false;$("#alsoBox").hidden=true;fillForm();const F=$("#oform");
+  F.scrollIntoView({block:"start",behavior:"smooth"})}; // klaviatura oʻzi ochilmasin — mijoz maydonni bosganda ochiladi
+// iPhone: klaviatura ochilganda yozilayotgan maydon koʻrinib tursin
+document.addEventListener("focusin",e=>{const el=e.target;if(!el.matches||!el.matches("input,textarea,select")||!el.closest(".sheet"))return;
+  setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),300)});
 
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;e.preventDefault();
   try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Nusxalandi ✓";b.classList.add("done");setTimeout(()=>{b.textContent="Nusxalash";b.classList.remove("done")},1800)}catch(err){toast("Qoʻlda nusxalang: "+b.dataset.copy)}});
@@ -938,7 +942,7 @@ $("#myList").addEventListener("submit",async e=>{const f=e.target.closest(".rvf"
     const r=await (await fetch("/api/review",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({orderId:+f.dataset.order,phone:ph,rating:+f.dataset.rating,text:f.text.value.trim(),img})})).json();
     if(r.ok){toast(t("Rahmat! Sharhingiz qoʻshildi"));myLoad(myPhone);loadProducts()}else{er.textContent=r.error==="exists"?t("Bu buyurtmaga sharh allaqachon qoldirilgan."):t("Sharhni yuborib boʻlmadi.");b.disabled=false;b.textContent=t("Yuborish")}}
   catch(err){er.textContent=t("Serverga ulanib boʻlmadi.");b.disabled=false;b.textContent=t("Yuborish")}});
-function myOpen(){const me=loadMe(),F=$("#myForm");if(me&&me.phone){F.phone.value=me.phone;myLoad(me.phone)}else{$("#myList").innerHTML='<p class="nothing">Telefon raqamingizni kiriting.</p>';F.phone.focus()}}
+function myOpen(){const me=loadMe(),F=$("#myForm");if(me&&me.phone){F.phone.value=me.phone;myLoad(me.phone)}else{$("#myList").innerHTML='<p class="nothing">Telefon raqamingizni kiriting.</p>'}}
 $("#byeMy").onclick=()=>{closeAll();location.hash="buyurtmalar"};
 $("#openMy").onclick=()=>{closeAll();if(location.hash==="#buyurtmalar")myOpen();else location.hash="buyurtmalar"};
 $("#myForm").addEventListener("submit",e=>{e.preventDefault();const v=e.target.phone.value.trim();if(v)myLoad(v)});
