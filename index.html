@@ -175,7 +175,7 @@ footer{padding:22px 0 calc(96px + env(safe-area-inset-bottom));color:var(--mute)
 .pf-i{width:44px;height:44px;border-radius:14px;background:var(--peach2);display:grid;place-items:center;font-size:20px}
 .pf-it b{display:block;font-weight:600}.pf-it small{display:block;color:var(--mute);font-size:13px;margin-top:1px}
 .pf-it .chev{width:18px;height:18px;color:#c9b8ad}
-.pf-lang{grid-template-columns:44px minmax(0,1fr)}.pf-seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;background:var(--peach2);border-radius:14px}
+.pf-lang{grid-template-columns:44px minmax(0,1fr)}.pf-seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;background:var(--peach2);border-radius:14px}
 .pf-seg button{min-height:40px;border:0;border-radius:10px;background:none;font-weight:600;color:var(--mute);font-family:inherit}.pf-seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px #2d242014}
 .pf-form{display:grid;gap:10px;padding:14px;border-radius:20px;background:#fff}
 .pf-form label{display:grid;gap:6px;font-size:14px;font-weight:500}.pf-form input{min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;font-size:16px;font-family:inherit}
@@ -396,8 +396,8 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
   <div class="wrap bar">
     <a class="brand" href="#" data-scroll="top"><span class="bn">DM <span>Bakery</span></span><span class="where"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Gyeongsan-si, South Korea</span></a>
     <span class="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Halal · Oilaviy bakery</span>
-    <div class="lng"><button class="icon lng-b" id="langBtn" aria-label="Til / 언어 / Язык" aria-haspopup="true"></button>
-      <div class="lng-m" id="langMenu" hidden><button data-lang="uz">🇺🇿 Oʻzbekcha</button><button data-lang="ko">🇰🇷 한국어</button><button data-lang="ru">🇷🇺 Русский</button></div></div>
+    <div class="lng"><button class="icon lng-b" id="langBtn" aria-label="Til / 언어 / Язык / Language" aria-haspopup="true"></button>
+      <div class="lng-m" id="langMenu" hidden><button data-lang="uz">🇺🇿 Oʻzbekcha</button><button data-lang="ko">🇰🇷 한국어</button><button data-lang="ru">🇷🇺 Русский</button><button data-lang="en">🇬🇧 English</button></div></div>
     <button class="icon" id="openFav" aria-label="Sevimlilar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span class="badge fav-b" id="favBadge"></span></button>
     <button class="icon" id="openMy" aria-label="Mening buyurtmalarim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>
     <button class="icon" id="openCart" aria-label="Savatcha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg><span class="badge" id="badge"></span></button>
@@ -498,7 +498,7 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
     <div class="pf-btns"><button class="btn">Saqlash</button><button type="button" class="ghost" id="pfDel">Maʼlumotlarimni oʻchirish</button></div>
    </form>
    <div class="pf-it pf-lang"><span class="pf-i">🌐</span><span><b>Til</b><small>Sayt tili</small></span>
-    <div class="pf-seg" id="pfLang"><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="ru">RU</button></div></div>
+    <div class="pf-seg" id="pfLang"><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div></div>
    <a class="pf-it" href="tel:01039432233"><span class="pf-i">📞</span><span><b>Bogʻlanish</b><small>010-3943-2233</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></a>
   </div>
  </section>
@@ -644,8 +644,9 @@ const pct=p=>p.sale&&p.sale<p.price?Math.round((1-p.sale/p.price)*100):0;
 const PICK_FROM=10,PICK_TO=21; // olib ketish soatlari (10:00 – 21:00)
 let PICKUP=false,pickDay=0;
 let DELIVERY=4000,ALSO={},SKEW=0;const NOW=()=>Date.now()+SKEW;
-function pname(p){const k=META[p.id]&&META[p.id].kr;return LANG==="ko"&&k?k:p.name}
-function psub(p){const k=META[p.id]&&META[p.id].kr;return LANG==="ko"&&k?p.name:(k||"")}
+const NAME_EN={qulupnay:"Strawberry oreshki",shokolad:"Chocolate oreshki",pistachio:"Dubai pistachio oreshki",klassik:"Classic oreshki",rogalik:"Rogalik",bulochka:"Buns",ekler:"Éclair",eklerchoco:"Chocolate éclair",trubochka:"Wafer rolls",paxlava:"Pakhlava",finskaya:"Salami “Finskaya” 500 g",doktorskaya:"Doktorskaya 1 kg",servklassik:"Cervelat “Classic” 800 g",osobaya:"Salami “Osobaya” 500 g",servelat:"Cervelat 500 g",ohotnichi:"Hunter's sausages",armavir:"Armavirskaya 800 g",registon:"Registon 800 g",samar500:"Samarkand Premium 500 g",samar1:"Samarkand Premium 1 kg",minsk500:"Minskaya 500 g",minsk1:"Minskaya 1 kg",spritecan:"Sprite Zero (can)",clicku:"Seoul Milk Click U coffee",cokezero:"Coca-Cola Zero (caffeine-free)"};
+function pname(p){const k=META[p.id]&&META[p.id].kr;return LANG==="ko"&&k?k:LANG==="en"&&NAME_EN[p.id]?NAME_EN[p.id]:p.name}
+function psub(p){const k=META[p.id]&&META[p.id].kr;return LANG==="ko"&&k?p.name:LANG==="en"&&NAME_EN[p.id]?p.name:(k||"")}
 const sellable=p=>p&&p.available&&p.price>0&&(p.stock==null||p.stock>0);
 const maxQ=p=>p&&p.stock!=null?Math.min(99,p.stock):99;
 const $=s=>document.querySelector(s);
@@ -839,7 +840,7 @@ const kst=(d=0)=>{const x=new Date(NOW()+9*36e5);x.setUTCDate(x.getUTCDate()+d);
 function dayISO(d){return kst(d).toISOString().slice(0,10)}
 const UZM=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"],UZW=["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"];
 function pickLabel(v){const [d,tm]=v.split(" "),x=new Date(d+"T00:00:00Z");
-  return (LANG==="uz"?`${x.getUTCDate()}-${UZM[x.getUTCMonth()]} (${UZW[x.getUTCDay()]})`:x.toLocaleDateString(LANG==="ko"?"ko-KR":"ru-RU",{timeZone:"UTC",month:"long",day:"numeric",weekday:"short"}))+", "+tm}
+  return (LANG==="uz"?`${x.getUTCDate()}-${UZM[x.getUTCMonth()]} (${UZW[x.getUTCDay()]})`:x.toLocaleDateString(LANG==="ko"?"ko-KR":LANG==="en"?"en-US":"ru-RU",{timeZone:"UTC",month:"long",day:"numeric",weekday:"short"}))+", "+tm}
 function slots(d){const out=[],n=kst(0),min=d===0?n.getUTCHours()*60+n.getUTCMinutes()+60:0;
   for(let m=PICK_FROM*60;m<=PICK_TO*60;m+=30)if(m>=min)out.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return out}
 function renderPick(){const names=[t("Bugun"),t("Ertaga"),t("Indinga")];
@@ -944,7 +945,7 @@ $("#myForm").addEventListener("submit",e=>{e.preventDefault();const v=e.target.p
 $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#otext").textContent);toast("Buyurtma matni nusxalandi")}catch(e){toast("Matnni belgilab, qoʻlda nusxalang")}};
 
 async function loadProducts(){try{const r=await fetch("/api/products",{cache:"no-store"});const d=await r.json();
-  if(d.ok&&Number.isInteger(d.delivery))DELIVERY=d.delivery;if(d.ok&&d.also)ALSO=d.also;if(d.ok&&d.now)SKEW=d.now-Date.now();if(d.ok&&Array.isArray(d.products)){P=d.products;P.forEach(p=>{META[p.id]={cat:p.cat,unit:p.unit,kr:p.kr||"",img:p.img||((CATS.find(c=>c.id===p.cat)||CATS[0]).img),tint:p.tint||"#fbeadb",desc:(LANG==="ko"&&p.descKo)||(LANG==="ru"&&p.descRu)||p.desc||"",chips:chipsFor(p)}})}}catch(e){}renderCats();renderGrid();badge();favBadge();renderDeal();if(!$("#fav").hidden)renderFav();if(!$("#pv").hidden&&byId(cur))showProduct(cur);else if(location.hash.startsWith("#p-")&&$("#pv").hidden)route()}
+  if(d.ok&&Number.isInteger(d.delivery))DELIVERY=d.delivery;if(d.ok&&d.also)ALSO=d.also;if(d.ok&&d.now)SKEW=d.now-Date.now();if(d.ok&&Array.isArray(d.products)){P=d.products;P.forEach(p=>{META[p.id]={cat:p.cat,unit:p.unit,kr:p.kr||"",img:p.img||((CATS.find(c=>c.id===p.cat)||CATS[0]).img),tint:p.tint||"#fbeadb",desc:(LANG==="ko"&&p.descKo)||(LANG==="ru"&&p.descRu)||(LANG==="en"&&p.descEn)||p.desc||"",chips:chipsFor(p)}})}}catch(e){}renderCats();renderGrid();badge();favBadge();renderDeal();if(!$("#fav").hidden)renderFav();if(!$("#pv").hidden&&byId(cur))showProduct(cur);else if(location.hash.startsWith("#p-")&&$("#pv").hidden)route()}
 // ---- kunning taklifi (taymerli chegirma)
 const hms=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s2=Math.floor(ms%6e4/1e3);return (h>47?Math.floor(h/24)+tf.days+" ":"")+[h>47?h%24:h,m,s2].map(v=>String(v).padStart(2,"0")).join(":")};
 function dealPick(){return P.filter(p=>p.sale&&p.saleUntil&&p.saleUntil>NOW()&&sellable(p)).sort((a,b)=>a.saleUntil-b.saleUntil)[0]}
