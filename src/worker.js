@@ -101,6 +101,16 @@ export class Store extends DurableObject {
       const tr = DESC_I18N[p.id];
       if (tr) this.sql.exec(`UPDATE products SET descr_ko = ?, descr_ru = ? WHERE id = ? AND descr = ?`, tr[0], tr[1], p.id, p.desc);
     }));
+    // bir martalik: oreshkalarga plastik qadoqdagi rasm — 2-rasm boʻlib
+    this.once("oreshka-pack-1", () => {
+      for (const id of ["qulupnay", "shokolad", "pistachio", "klassik"]) {
+        const p = this.sql.exec(`SELECT img, imgs FROM products WHERE id = ?`, id).toArray()[0];
+        if (!p) continue;
+        const add = `/o_${id}_pack.webp`, list = this.imgsOf(p).filter((u) => u !== add);
+        list.splice(1, 0, add);
+        this.sql.exec(`UPDATE products SET imgs = ?, img = ? WHERE id = ?`, JSON.stringify(list.slice(0, MAX_IMGS)), list[0], id);
+      }
+    });
     this.once("drinks-1500", () => this.sql.exec(`UPDATE products SET price = 1500 WHERE cat = 'ichimlik' AND price = 0`));
   }
   imgsOf(p) { try { const a = JSON.parse(p.imgs || "null"); if (Array.isArray(a)) return a; } catch {} return p.img ? [p.img] : []; }
