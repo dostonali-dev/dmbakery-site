@@ -68,7 +68,7 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS receipts (id TEXT PRIMARY KEY, type TEXT, data BLOB, created INTEGER, order_id INTEGER)`);
     try { this.sql.exec(`ALTER TABLE orders ADD COLUMN receipt TEXT`); } catch {}
     try { this.sql.exec(`ALTER TABLE orders ADD COLUMN delivery INTEGER DEFAULT 0`); } catch {}
-    for (const col of ["gift INTEGER DEFAULT 0", "gift_msg TEXT", "pickup_at TEXT"]) try { this.sql.exec(`ALTER TABLE orders ADD COLUMN ${col}`); } catch {}
+    for (const col of ["gift INTEGER DEFAULT 0", "gift_msg TEXT", "pickup_at TEXT", "shop TEXT"]) try { this.sql.exec(`ALTER TABLE orders ADD COLUMN ${col}`); } catch {}
     this.sql.exec(`CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER UNIQUE, name TEXT,
       rating INTEGER, text TEXT, img TEXT, items TEXT, created INTEGER, hidden INTEGER DEFAULT 0)`);
     this.sql.exec(`DELETE FROM products WHERE id = 'mix'`);
@@ -219,15 +219,18 @@ export class Store extends DurableObject {
     if (short.length) return { error: "stock", items: short };
     const items = o.items.map((i) => ({ id: i.id, name: byId[i.id].name, qty: i.qty, price: byId[i.id].sale || byId[i.id].price,
       ...(byId[i.id].sale ? { was: byId[i.id].price } : {}) }));
-    const rc = this.sql.exec(`SELECT id FROM receipts WHERE id = ? AND order_id IS NULL`, o.receipt).toArray()[0];
-    if (!rc) return { error: "receipt" };
-    const del = o.pickupAt ? 0 : DELIVERY;
+    if (!o.shop) {
+      const rc = this.sql.exec(`SELECT id FROM receipts WHERE id = ? AND order_id IS NULL`, o.receipt).toArray()[0];
+      if (!rc) return { error: "receipt" };
+    }
+    const del = o.pickupAt || o.shop ? 0 : DELIVERY;
     const total = items.reduce((a, i) => a + i.price * i.qty, 0) + del;
     const created = Date.now();
     const id = this.sql.exec(
-      `INSERT INTO orders (created, name, phone, address, note, items, total, status, receipt, delivery, gift, gift_msg, pickup_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?) RETURNING id`,
-      created, o.name, o.phone, o.address, o.note, JSON.stringify(items), total, o.receipt, del, o.gift ? 1 : 0, o.giftMsg || null, o.pickupAt || null).one().id;
-    this.sql.exec(`UPDATE receipts SET order_id = ? WHERE id = ?`, id, o.receipt);
+      `INSERT INTO orders (created, name, phone, address, note, items, total, status, receipt, delivery, gift, gift_msg, pickup_at, shop) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?) RETURNING id`,
+      created, o.name, o.phone, o.address, o.note, JSON.stringify(items), total, o.shop ? null : o.receipt, del, o.gift ? 1 : 0, o.giftMsg || null, o.pickupAt || null,
+      o.shop ? JSON.stringify(o.shop) : null).one().id;
+    if (!o.shop) this.sql.exec(`UPDATE receipts SET order_id = ? WHERE id = ?`, id, o.receipt);
     for (const i of items) this.sql.exec(`UPDATE products SET stock = MAX(stock - ?, 0) WHERE id = ? AND stock IS NOT NULL`, i.qty, i.id);
     return { id, created, items, total, delivery: del };
   }
@@ -345,28 +348,31 @@ async function order(request, env, store, ctx) {
   const o = {
     name: clean(d.name, 60), phone: clean(d.phone, 20), address: clean(d.address, 200), note: clean(d.note, 300), receipt: clean(d.receipt, 40),
     gift: d.gift === true, giftMsg: d.gift === true ? clean(d.giftMsg, 300) : "",
-    pickupAt: d.pickup === true && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(String(d.pickupAt || "")) ? String(d.pickupAt) : "",
+    shop: d.shop === true && clean(d.shopName, 80) && clean(d.shopCity, 60) ? { name: clean(d.shopName, 80), city: clean(d.shopCity, 60) } : null,
+    pickupAt: d.pickup !== true ? "" : d.pickup === true && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(String(d.pickupAt || "")) ? String(d.pickupAt) : "",
     items: (Array.isArray(d.items) ? d.items : []).slice(0, 10)
       .map((i) => ({ id: clean(i.id, 20), qty: Math.max(0, Math.min(99, parseInt(i.qty, 10) || 0)) }))
       .filter((i) => i.qty > 0),
   };
   if (d.pickup === true && !o.pickupAt) return json({ ok: false, error: "pickup" }, 400);
+  if (d.shop === true && !o.shop) return json({ ok: false, error: "shop" }, 400);
+  if (o.shop) { o.pickupAt = ""; o.gift = false; o.address = `🏪 ${o.shop.name}, ${o.shop.city}`; }
   if (o.pickupAt) o.address = "🏠 Oʻzi olib ketadi";
   if (!o.name || !/^[0-9+\-\s()]{7,20}$/.test(o.phone) || o.address.length < 5) return json({ ok: false, error: "name/phone/address" }, 400);
   if (!o.items.length) return json({ ok: false, error: "empty" }, 400);
-  if (!/^[0-9a-f]{32}$/.test(o.receipt)) return json({ ok: false, error: "receipt" }, 400);
+  if (!o.shop && !/^[0-9a-f]{32}$/.test(o.receipt)) return json({ ok: false, error: "receipt" }, 400);
   const r = await store.createOrder(o);
   if (r.error) return json({ ok: false, ...r }, 409);
   const text =
     `<b>Yangi buyurtma #${r.id} — DM Bakery</b>\n` +
     `Ism: ${esc(o.name)}\nTelefon: ${esc(o.phone)}\n` +
-    (o.pickupAt ? `🏠 <b>UYDAN OLIB KETADI</b>\n🕒 Vaqti: <b>${esc(pickupLabel(o.pickupAt))}</b>\n` : `Manzil: ${esc(o.address)}\n`) +
+    (o.shop ? `🏪 <b>DOʻKON BUYURTMASI</b>\nDoʻkon: <b>${esc(o.shop.name)}</b>\nShahar: <b>${esc(o.shop.city)}</b>\n` : o.pickupAt ? `🏠 <b>UYDAN OLIB KETADI</b>\n🕒 Vaqti: <b>${esc(pickupLabel(o.pickupAt))}</b>\n` : `Manzil: ${esc(o.address)}\n`) +
     (o.note ? `Izoh: ${esc(o.note)}\n` : "") +
     (o.gift ? `🎁 <b>SOVGʻA</b> — chiroyli qadoqlang${o.giftMsg ? `\nKartochkaga: «${esc(o.giftMsg)}»` : ""}\n` : "") + `\n` +
     r.items.map((i) => `• ${esc(i.name)} × ${i.qty} = ${won(i.price * i.qty)}`).join("\n") +
     (r.delivery ? `\n• Pochta (yetkazib berish) = ${won(r.delivery)}` : "") +
-    `\n\n<b>Jami: ${won(r.total)}</b>\n✅ Toʻlov cheki ilova qilingan`;
-  const photo = await store.receipt(o.receipt);
+    `\n\n<b>Jami: ${won(r.total)}</b>\n` + (o.shop ? `💬 Toʻlov va yetkazib berish doʻkon bilan kelishiladi` : `✅ Toʻlov cheki ilova qilingan`);
+  const photo = o.shop ? null : await store.receipt(o.receipt);
   ctx.waitUntil(telegram(env, text, photo));
   return json({ ok: true, id: r.id, total: r.total });
 }

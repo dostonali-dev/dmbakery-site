@@ -198,6 +198,16 @@
     ["Saqlandi", "저장됐어요", "Сохранено", "Saved"],
     ["Oʻchirildi", "삭제됐어요", "Удалено", "Deleted"],
     ["Saqlangan maʼlumotlaringiz shu qurilmadan oʻchirilsinmi?", "이 기기에 저장된 정보를 삭제할까요?", "Удалить сохранённые данные с этого устройства?", "Delete the details saved on this device?"],
+    ["Doʻkon uchun", "가게 주문", "Для магазина", "For a shop"],
+    ["🏪 Doʻkon uchun", "🏪 가게 주문", "🏪 Для магазина", "🏪 For a shop"],
+    ["🏪 Doʻkoningiz uchun buyurtma. Toʻlov va yetkazib berish siz bilan kelishiladi — chek kerak emas.", "🏪 가게용 주문이에요. 결제와 배송은 따로 협의해요 — 이체 확인 사진은 필요 없어요.", "🏪 Заказ для вашего магазина. Оплату и доставку согласуем с вами — чек не нужен.", "🏪 An order for your shop. Payment and delivery are arranged with you — no receipt needed."],
+    ["Doʻkon nomi", "가게 이름", "Название магазина", "Shop name"],
+    ["Shahar", "도시", "Город", "City"],
+    ["Masalan: Halal Market", "예: 할랄 마켓", "Например: Halal Market", "e.g. Halal Market"],
+    ["Masalan: Gyeongsan", "예: 경산", "Например: Кёнсан", "e.g. Gyeongsan"],
+    ["Kelishiladi", "협의", "По договорённости", "To be agreed"],
+    ["Doʻkon nomini yozing.", "가게 이름을 입력해 주세요.", "Введите название магазина.", "Enter the shop name."],
+    ["Shaharni yozing.", "도시를 입력해 주세요.", "Введите город.", "Enter the city."],
     ["SALE", "SALE", "SALE", "SALE"],
   ];
   const LANGS = ["uz", "ko", "ru", "en"];
@@ -229,6 +239,7 @@
     count: (n) => lang === "ko" ? `${n}개 상품` : lang === "ru" ? `${n} товаров` : lang === "en" ? `${n} products` : `${n} ta mahsulot`,
     liked: (n) => lang === "ko" ? `찜한 상품 ${n}개` : lang === "ru" ? `В избранном: ${n}` : lang === "en" ? `${n} favourite products` : `${n} ta mahsulot yoqqan`,
     inCart: (q, u) => lang === "ko" ? `장바구니 · ${q}${t(u)}` : lang === "ru" ? `В корзине · ${q} ${t(u)}` : lang === "en" ? `In cart · ${q} ${t(u)}` : `Savatda · ${q} ${u}`,
+    shopDone: (id) => lang === "ko" ? `주문 #${id} 접수 완료! 곧 연락드려 결제와 배송을 협의할게요.` : lang === "ru" ? `Заказ #${id} принят! Скоро свяжемся, чтобы согласовать оплату и доставку.` : lang === "en" ? `Order #${id} received! We'll contact you soon to arrange payment and delivery.` : `Buyurtma #${id} qabul qilindi! Tez orada toʻlov va yetkazib berishni kelishish uchun siz bilan bogʻlanamiz.`,
     pickDone: (id, w) => lang === "ko" ? `주문 #${id} 접수 완료! ${w}에 준비해 둘게요. 픽업 주소를 곧 보내 드려요.` : lang === "ru" ? `Заказ #${id} принят! Приготовим к ${w}. Адрес скоро пришлём.` : lang === "en" ? `Order #${id} received! We'll have it ready for ${w}. We'll send you the address soon.` : `Buyurtma #${id} qabul qilindi! ${w} ga tayyorlab qoʻyamiz. Manzilni tez orada sizga yuboramiz.`,
     days: lang === "ko" ? "일" : lang === "ru" ? "д" : lang === "en" ? "d" : "k",
   };

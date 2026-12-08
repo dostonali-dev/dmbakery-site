@@ -318,8 +318,9 @@ label span{font-weight:400;color:var(--mute)}
 .off-badge{position:absolute;top:20px;left:20px;z-index:2;background:#e8456b;color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;box-shadow:0 4px 10px #e8456b55}
 .off-badge+.sold{top:54px}
 .off-badge.inl{position:static;font-size:13px;vertical-align:middle;margin-inline-start:4px}
-.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:var(--peach2);border-radius:16px}
-.mode button{min-height:46px;border:0;border-radius:12px;background:none;font-weight:600;font-size:14px;color:var(--mute)}
+.mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;background:var(--peach2);border-radius:16px}
+.shop{display:grid;gap:10px}
+.mode button{min-height:46px;line-height:1.15;padding:4px 2px;border:0;border-radius:12px;background:none;font-weight:600;font-size:14px;color:var(--mute)}
 .mode button.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px #2d242014}
 .pick{display:grid;gap:8px}.pick .lbl{font-size:14px;font-weight:500}
 .pick-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -538,6 +539,12 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
         <div class="mode" role="radiogroup" aria-label="Qabul qilish usuli">
           <button type="button" class="on" data-mode="del" role="radio" aria-checked="true">🚚 <span>Yetkazib berish</span></button>
           <button type="button" data-mode="pick" role="radio" aria-checked="false">🏠 <span>Uyingizdan olaman</span></button>
+          <button type="button" data-mode="shop" role="radio" aria-checked="false">🏪 <span>Doʻkon uchun</span></button>
+        </div>
+        <div class="shop" id="shopBox" hidden>
+          <p class="pick-note">🏪 Doʻkoningiz uchun buyurtma. Toʻlov va yetkazib berish siz bilan kelishiladi — chek kerak emas.</p>
+          <label>Doʻkon nomi<input name="shopName" maxlength="80" autocomplete="organization" placeholder="Masalan: Halal Market"></label>
+          <label>Shahar<input name="shopCity" maxlength="60" autocomplete="address-level2" placeholder="Masalan: Gyeongsan"></label>
         </div>
         <div class="pick" id="pickBox" hidden>
           <span class="lbl">Qachon olib ketasiz?</span>
@@ -560,7 +567,7 @@ pre{white-space:pre-wrap;background:var(--peach2);border-radius:14px;padding:12p
           <label id="giftMsgL" hidden><span data-t>Kartochkaga tabrik soʻzi</span><textarea name="giftMsg" maxlength="300" rows="3" data-tp placeholder="Tugʻilgan kuningiz bilan, aziz onajon!"></textarea></label>
         </div>
         <label>Izoh <span>(ixtiyoriy)</span><textarea name="note" maxlength="300" rows="2" placeholder="Qulay vaqt, eshik kodi…"></textarea></label>
-        <div class="pay">
+        <div class="pay" id="payBox">
           <div class="pay-h"><b>Toʻlov</b><span>Jami: <b id="payTot">₩0</b></span></div>
           <p class="pay-t">Buyurtma berishdan oldin summani shu hisobga oʻtkazing va toʻlov chekining rasmini yuklang.</p>
           <div class="bank">
@@ -642,7 +649,7 @@ let P=Object.keys(META).map(id=>({id,name:{qulupnay:"Qulupnay",shokolad:"Shokola
 const eff=p=>p&&p.sale&&p.sale<p.price?p.sale:(p?p.price:0);
 const pct=p=>p.sale&&p.sale<p.price?Math.round((1-p.sale/p.price)*100):0;
 const PICK_FROM=10,PICK_TO=21; // olib ketish soatlari (10:00 – 21:00)
-let PICKUP=false,pickDay=0;
+let PICKUP=false,SHOP=false,pickDay=0;
 let DELIVERY=4000,ALSO={},SKEW=0;const NOW=()=>Date.now()+SKEW;
 const NAME_EN={qulupnay:"Strawberry oreshki",shokolad:"Chocolate oreshki",pistachio:"Dubai pistachio oreshki",klassik:"Classic oreshki",rogalik:"Rogalik",bulochka:"Buns",ekler:"Éclair",eklerchoco:"Chocolate éclair",trubochka:"Wafer rolls",paxlava:"Pakhlava",finskaya:"Salami “Finskaya” 500 g",doktorskaya:"Doktorskaya 1 kg",servklassik:"Cervelat “Classic” 800 g",osobaya:"Salami “Osobaya” 500 g",servelat:"Cervelat 500 g",ohotnichi:"Hunter's sausages",armavir:"Armavirskaya 800 g",registon:"Registon 800 g",samar500:"Samarkand Premium 500 g",samar1:"Samarkand Premium 1 kg",minsk500:"Minskaya 500 g",minsk1:"Minskaya 1 kg",spritecan:"Sprite Zero (can)",clicku:"Seoul Milk Click U coffee",cokezero:"Coca-Cola Zero (caffeine-free)"};
 function pname(p){const k=META[p.id]&&META[p.id].kr;return LANG==="ko"&&k?k:LANG==="en"&&NAME_EN[p.id]?NAME_EN[p.id]:p.name}
@@ -794,8 +801,8 @@ function renderCart(){
   $("#items").innerHTML=ids.length?ids.map(k=>{const p=byId(k),q=cart[k];return `<div class="it"><img src="${META[k].img}" alt=""><div><b>${escH(pname(p))}</b><br><small>${pct(p)?`<s>${won(p.price)}</s> `:""}${won(eff(p))} / ${t(META[k].unit)}${!sellable(p)?" · <b style='color:#c0392b'>tugagan</b>":q>maxQ(p)?` · <b style='color:#c0392b'>faqat ${maxQ(p)} ta qoldi</b>`:""}</small></div><span class="lt">${won(eff(p)*q)}</span>
     <div class="mini"><button data-k="${k}" data-d="-1" aria-label="Kamaytirish">−</button><output>${q}</output><button data-k="${k}" data-d="1" aria-label="Koʻpaytirish">+</button></div><button class="del" data-del="${k}">Olib tashlash</button></div>`}).join(""):`<p class="nothing">Savatcha hozircha boʻsh.<br>Oreshkalardan tanlang.</p>`;
   renderAlso(ids);
-  const del=PICKUP?0:DELIVERY,sub=ids.reduce((a,k)=>a+eff(byId(k))*cart[k],0),tot=ids.length?sub+del:0;$("#payTot").textContent=won(tot);
-  $("#subTot").textContent=won(sub);$("#delTot").textContent=PICKUP?t("Bepul"):won(DELIVERY);$("#delLbl").textContent=PICKUP?t("🏠 Oʻzingiz olib ketasiz"):t("🚚 Pochta (yetkazib berish)");document.querySelectorAll(".sub-sum").forEach(x=>x.hidden=!ids.length);
+  const del=PICKUP||SHOP?0:DELIVERY,sub=ids.reduce((a,k)=>a+eff(byId(k))*cart[k],0),tot=ids.length?sub+del:0;$("#payTot").textContent=won(tot);
+  $("#subTot").textContent=won(sub);$("#delTot").textContent=SHOP?t("Kelishiladi"):PICKUP?t("Bepul"):won(DELIVERY);$("#delLbl").textContent=SHOP?t("🏪 Doʻkon uchun"):PICKUP?t("🏠 Oʻzingiz olib ketasiz"):t("🚚 Pochta (yetkazib berish)");document.querySelectorAll(".sub-sum").forEach(x=>x.hidden=!ids.length);
   $("#total").textContent=won(tot);
   $("#checkout").disabled=!ids.length||ids.some(k=>!sellable(byId(k))||cart[k]>maxQ(byId(k)));
   $("#fallback").hidden=true;$("#oform").hidden=true;$("#checkout").hidden=false;
@@ -828,7 +835,8 @@ function loadMe(){try{return JSON.parse(localStorage.getItem(ME_KEY)||"null")}ca
 function saveMe(m){try{m?localStorage.setItem(ME_KEY,JSON.stringify(m)):localStorage.removeItem(ME_KEY)}catch(e){}}
 function setAddr(road,zip){const F=$("#oform");F.addrRoad.value=road||"";F.addrZip.value=zip||"";
   $("#addrMain").textContent=road?(zip?`(${zip}) `:"")+road:"Koʻcha yoki bino nomini qidiring";$("#addrBtn").classList.toggle("set",!!road)}
-function fillForm(){const me=loadMe(),F=$("#oform");if(!me)return;if(me.pickup)setMode(true);
+function fillForm(){const me=loadMe(),F=$("#oform");if(!me)return;if(me.shop)setMode("shop");else if(me.pickup)setMode(true);
+  if(!F.shopName.value&&me.shopName)F.shopName.value=me.shopName;if(!F.shopCity.value&&me.shopCity)F.shopCity.value=me.shopCity;
   if(!F.name.value)F.name.value=me.name||"";if(!F.phone.value)F.phone.value=me.phone||"";
   if(me.manual){manualAddr(true);if(!F.address.value)F.address.value=me.address||""}
   else if(!F.addrRoad.value&&me.road){setAddr(me.road,me.zip);F.addrDetail.value=me.detail||""}}
@@ -848,10 +856,12 @@ function renderPick(){const names=[t("Bugun"),t("Ertaga"),t("Indinga")];
   $("#pickDays").innerHTML=names.map((nm,d)=>{const x=kst(d);return `<button type="button" data-day="${d}" class="${d===pickDay?"on":""}" ${slots(d).length?"":"disabled"}>${nm}<small>${x.getUTCMonth()+1}/${x.getUTCDate()}</small></button>`}).join("");
   const sel=$("#pickTime"),keep=sel.value,L=slots(pickDay);
   sel.innerHTML=`<option value="">${t("Vaqtni tanlang")}</option>`+L.map(v=>`<option${v===keep?" selected":""}>${v}</option>`).join("")}
-function setMode(p){PICKUP=p;document.querySelectorAll(".mode [data-mode]").forEach(b=>{const on=(b.dataset.mode==="pick")===p;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
-  $("#pickBox").hidden=!p;$("#addrBlock").hidden=p;if(p)renderPick();
+function setMode(p){const m=p==="shop"?"shop":p?"pick":"del";PICKUP=m==="pick";SHOP=m==="shop";
+  document.querySelectorAll(".mode [data-mode]").forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
+  $("#pickBox").hidden=!PICKUP;$("#addrBlock").hidden=m!=="del";$("#shopBox").hidden=!SHOP;$("#payBox").hidden=SHOP;$(".gift").hidden=SHOP;if(PICKUP)renderPick();
+  $("#send").textContent=SHOP?t("Buyurtma berish"):t("Chekni yuborish va buyurtma berish");
   const open=!$("#oform").hidden;renderCart();if(open){$("#checkout").hidden=true;$("#oform").hidden=false;$("#alsoBox").hidden=true}}
-document.querySelector(".mode").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){setMode(b.dataset.mode==="pick");$("#ferr").textContent=""}};
+document.querySelector(".mode").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){setMode(b.dataset.mode==="shop"?"shop":b.dataset.mode==="pick");$("#ferr").textContent=""}};
 $("#pickDays").onclick=e=>{const b=e.target.closest("[data-day]");if(!b)return;pickDay=+b.dataset.day;renderPick()};
 $("#addrManual").onclick=()=>{const on=!$("#addrManual").dataset.on;manualAddr(on);if(on)$("#oform").address.focus()};
 let pcLoading=null;
@@ -882,30 +892,33 @@ $("#rcpt").onchange=async e=>{const f=e.target.files[0];if(!f)return;rcptId=null
   if(!rcptBlob){toast("Bu rasmni ochib boʻlmadi, boshqasini tanlang");return}
   const im=$("#rcptImg");im.src=URL.createObjectURL(rcptBlob);im.hidden=false;$("#rcptOk").hidden=false;$("#rcptBox .rc-empty").hidden=true;$("#rcptBox").classList.add("set");$("#ferr").textContent=""};
 function resetRcpt(){rcptBlob=null;rcptId=null;$("#rcpt").value="";$("#rcptImg").hidden=true;$("#rcptOk").hidden=true;$("#rcptBox .rc-empty").hidden=false;$("#rcptBox").classList.remove("set")}
-function orderText(f){const ids=cartIds(),del=f.pickup?0:DELIVERY,tot=ids.reduce((a,k)=>a+eff(byId(k))*cart[k],0)+del;
-  return "DM Bakery — buyurtma\n"+`Ism: ${f.name}\nTelefon: ${f.phone}\n`+(f.pickup?`Uydan olib ketaman: ${f.pickupAt}`:`Manzil: ${f.address}`)+(f.note?`\nIzoh: ${f.note}`:"")+"\n"+ids.map(k=>`• ${byId(k).name} × ${cart[k]} ${META[k].unit} = ${won(eff(byId(k))*cart[k])}`).join("\n")+(del?`\n• Pochta = ${won(del)}`:"")+`\nJami: ${won(tot)}`}
+function orderText(f){const ids=cartIds(),del=f.pickup||f.shop?0:DELIVERY,tot=ids.reduce((a,k)=>a+eff(byId(k))*cart[k],0)+del;
+  return "DM Bakery — buyurtma\n"+`Ism: ${f.name}\nTelefon: ${f.phone}\n`+(f.shop?`Doʻkon: ${f.shopName}, ${f.shopCity}`:f.pickup?`Uydan olib ketaman: ${f.pickupAt}`:`Manzil: ${f.address}`)+(f.note?`\nIzoh: ${f.note}`:"")+"\n"+ids.map(k=>`• ${byId(k).name} × ${cart[k]} ${META[k].unit} = ${won(eff(byId(k))*cart[k])}`).join("\n")+(del?`\n• Pochta = ${won(del)}`:"")+`\nJami: ${won(tot)}`}
 $("#oform").addEventListener("submit",async e=>{e.preventDefault();const F=e.target,manual=!!$("#addrManual").dataset.on,road=F.addrRoad.value.trim(),zip=F.addrZip.value.trim(),detail=F.addrDetail.value.trim();
-  const f={name:F.name.value.trim(),phone:F.phone.value.trim(),address:PICKUP?"pickup":manual?F.address.value.trim():(road?`${road}${detail?", "+detail:""}${zip?` [${zip}]`:""}`:""),note:F.note.value.trim()};
+  const f={name:F.name.value.trim(),phone:F.phone.value.trim(),address:PICKUP||SHOP?"pickup":manual?F.address.value.trim():(road?`${road}${detail?", "+detail:""}${zip?` [${zip}]`:""}`:""),note:F.note.value.trim()};
+  if(SHOP){f.shop=true;f.shopName=F.shopName.value.trim();f.shopCity=F.shopCity.value.trim();
+    if(!f.shopName){$("#ferr").textContent=t("Doʻkon nomini yozing.");F.shopName.focus();return}
+    if(!f.shopCity){$("#ferr").textContent=t("Shaharni yozing.");F.shopCity.focus();return}}
   if(PICKUP){f.pickup=true;f.pickupAt=F.pickTime.value?dayISO(pickDay)+" "+F.pickTime.value:""}
   if(!f.name){$("#ferr").textContent="Ismingizni yozing.";F.name.focus();return}
   if(!/^[0-9+\-\s()]{7,20}$/.test(f.phone)){$("#ferr").textContent="Telefon raqamini toʻgʻri yozing, masalan 010-1234-5678.";F.phone.focus();return}
   if(PICKUP&&!f.pickupAt){$("#ferr").textContent=t("Olib ketish vaqtini tanlang.");$("#pickTime").focus();return}
-  if(!PICKUP&&f.address.length<5){$("#ferr").textContent=manual?"Yetkazib berish manzilini yozing.":"Manzilni qidiruv orqali tanlang.";(manual?F.address:$("#addrBtn")).focus();return}
-  if(!PICKUP&&!manual&&!detail){$("#ferr").textContent="Batafsil manzilni yozing: dong / ho yoki xonadon.";F.addrDetail.focus();return}
-  if(!rcptBlob){$("#ferr").textContent="Toʻlov chekining rasmini yuklang — usiz buyurtma qabul qilinmaydi.";$("#rcptBox").scrollIntoView({block:"center"});return}
+  if(!PICKUP&&!SHOP&&f.address.length<5){$("#ferr").textContent=manual?"Yetkazib berish manzilini yozing.":"Manzilni qidiruv orqali tanlang.";(manual?F.address:$("#addrBtn")).focus();return}
+  if(!PICKUP&&!SHOP&&!manual&&!detail){$("#ferr").textContent="Batafsil manzilni yozing: dong / ho yoki xonadon.";F.addrDetail.focus();return}
+  if(!SHOP&&!rcptBlob){$("#ferr").textContent="Toʻlov chekining rasmini yuklang — usiz buyurtma qabul qilinmaydi.";$("#rcptBox").scrollIntoView({block:"center"});return}
   $("#ferr").textContent="";const b=$("#send");b.disabled=true;b.textContent="Yuborilmoqda…";
   let r=null;try{
-    if(!rcptId){const u=await fetch("/api/receipt",{method:"POST",headers:{"content-type":rcptBlob.type||"image/jpeg"},body:rcptBlob});const ud=await u.json();if(ud.ok)rcptId=ud.id;else throw new Error(ud.error)}
-    const res=await fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...f,gift:F.gift.checked,giftMsg:F.gift.checked?F.giftMsg.value.trim():"",receipt:rcptId,items:cartIds().map(k=>({id:k,qty:cart[k]}))})});r=await res.json()}catch(err){if(String(err.message).includes("rasm")){b.disabled=false;b.textContent="Chekni yuborish va buyurtma berish";$("#ferr").textContent="Chek rasmini yuklab boʻlmadi — boshqa rasm tanlang.";return}}
+    if(!SHOP&&!rcptId){const u=await fetch("/api/receipt",{method:"POST",headers:{"content-type":rcptBlob.type||"image/jpeg"},body:rcptBlob});const ud=await u.json();if(ud.ok)rcptId=ud.id;else throw new Error(ud.error)}
+    const res=await fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...f,gift:!SHOP&&F.gift.checked,giftMsg:!SHOP&&F.gift.checked?F.giftMsg.value.trim():"",receipt:SHOP?"":rcptId,items:cartIds().map(k=>({id:k,qty:cart[k]}))})});r=await res.json()}catch(err){if(String(err.message).includes("rasm")){b.disabled=false;b.textContent="Chekni yuborish va buyurtma berish";$("#ferr").textContent="Chek rasmini yuklab boʻlmadi — boshqa rasm tanlang.";return}}
   b.disabled=false;b.textContent="Chekni yuborish va buyurtma berish";
-  if(r&&r.ok){saveMe(F.remember.checked?{name:f.name,phone:f.phone,pickup:PICKUP,manual,address:manual?f.address:"",road,zip,detail}:null);finish(r.id,f.pickup?f.pickupAt:"");return}
+  if(r&&r.ok){saveMe(F.remember.checked?{name:f.name,phone:f.phone,pickup:PICKUP,shop:SHOP,shopName:F.shopName.value.trim(),shopCity:F.shopCity.value.trim(),manual,address:manual?f.address:"",road,zip,detail}:null);finish(r.id,f.pickup?f.pickupAt:"",SHOP);return}
   if(r&&r.error==="stock"){await loadProducts();r.items.forEach(i=>{if(i.left>0)cart[i.id]=i.left;else delete cart[i.id]});save();badge();renderCart();$("#checkout").hidden=true;F.hidden=false;
     $("#ferr").textContent="Kechirasiz, ayrim mahsulotlardan kamroq qolgan ekan — savatcha moslandi. Tekshirib, qayta yuboring.";return}
   if(r&&r.error==="receipt"){rcptId=null;$("#ferr").textContent="Chekni qayta yuklang va yana yuboring.";return}
   if(r&&r.error==="unavailable"){await loadProducts();renderCart();$("#checkout").hidden=true;F.hidden=false;
     $("#ferr").textContent="Kechirasiz, "+r.ids.map(i=>byId(i)?byId(i).name:i).join(", ")+" hozircha tugagan. Savatchadan olib tashlang.";return}
   $("#otext").textContent=orderText(f);F.hidden=true;$("#fallback").hidden=false});
-function finish(id,pk){$("#byeP").textContent=id?(pk?tf.pickDone(id,pickLabel(pk)):`Buyurtma #${id} qabul qilindi — tez orada siz bilan bogʻlanamiz. Mahsulotlarimiz sizni sogʻinib qoladi!`):"Mahsulotlarimiz sizni sogʻinib qoladi! Buyurtma matnini 010-3943-2233 ga yuborishni unutmang.";
+function finish(id,pk,shop){$("#byeP").textContent=id?(shop?tf.shopDone(id):pk?tf.pickDone(id,pickLabel(pk)):`Buyurtma #${id} qabul qilindi — tez orada siz bilan bogʻlanamiz. Mahsulotlarimiz sizni sogʻinib qoladi!`):"Mahsulotlarimiz sizni sogʻinib qoladi! Buyurtma matnini 010-3943-2233 ga yuborishni unutmang.";
   cart={};save();badge();renderCart();$("#oform").reset();$("#giftMsgL").hidden=true;setAddr("","");resetRcpt();setMode(false);open("#byeL")}
 $("#done").onclick=()=>finish(0);
 const STN={new:"Qabul qilindi",cooking:"Tayyorlanmoqda",done:"Yetkazildi",cancelled:"Bekor qilindi"},STI={new:1,cooking:2,done:3};

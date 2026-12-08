@@ -103,6 +103,7 @@ select{min-height:38px;border-radius:12px;border:1.5px solid var(--line);backgro
 .rev img{max-width:180px;border-radius:12px;display:block;margin:6px 0}.rev small{color:#8a7b72}
 .rev-a{display:flex;gap:8px;margin-top:8px}.rev-a button{min-height:38px;padding:0 12px;border-radius:10px;border:1.5px solid #eadfd8;background:#fff;font-weight:600}.rev-a .del{color:#c0392b;border-color:#f3c7c1}
 .pick-box{grid-column:1/-1;background:#eef6ff;border:1.5px solid #bcd8f5;border-radius:12px;padding:8px 10px;font-weight:600;color:#1f5f99}.pick-box b{display:block;font-size:17px;color:#123e66;margin-top:2px}
+.shop-box{background:#eefaf1;border-color:#b7e2c3;color:#1f7a4a}.shop-box b{color:#14532d}.shop-box small{display:block;font-weight:400;color:#4d6b57}
 .gift-box{grid-column:1/-1;background:#fff0f3;border:1.5px dashed #f2a6b8;border-radius:12px;padding:8px 10px;font-weight:600;color:#b2304f}.gift-box q{display:block;font-weight:400;color:#4d3f37;margin-top:2px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .tile{position:relative;display:grid;gap:4px;align-content:start;min-height:150px;padding:20px;border-radius:26px;background:#fff;text-decoration:none;color:var(--ink);border:2px solid #f3e6dc;box-shadow:0 10px 26px #2d24200d;transition:transform .15s,box-shadow .15s,border-color .15s}
@@ -309,9 +310,9 @@ function renderOrders(){stats();
     <div class="oh"><b>#${o.id}</b><time>${fmtTime(o.created)}</time>
       <select data-id="${o.id}" aria-label="Holati">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.status?"selected":""}>${v}</option>`).join("")}</select></div>
     <div class="ob"><div><span class="k">Mijoz</span>${esc(o.name)}</div><div><span class="k">Telefon</span><a href="tel:${esc(o.phone.replace(/[^0-9+]/g,""))}">${esc(o.phone)}</a></div>
-      ${o.pickup_at?`<div class="pick-box">🏠 Uydan olib ketadi<b>🕒 ${esc(pickLbl(o.pickup_at))}</b></div>`:`<div style="grid-column:1/-1"><span class="k">Manzil</span>${esc(o.address)}</div>`}${o.note?`<div style="grid-column:1/-1"><span class="k">Izoh</span>${esc(o.note)}</div>`:""}${o.gift?`<div class="gift-box">🎁 Sovgʻa — chiroyli qadoqlang${o.gift_msg?`<q>${esc(o.gift_msg)}</q>`:""}</div>`:""}</div>
+      ${o.shop?(()=>{let sh={};try{sh=JSON.parse(o.shop)}catch(e){}return `<div class="pick-box shop-box">🏪 Doʻkon buyurtmasi<b>${esc(sh.name||"")} · ${esc(sh.city||"")}</b><small>Toʻlov va yetkazib berish kelishiladi</small></div>`})():o.pickup_at?`<div class="pick-box">🏠 Uydan olib ketadi<b>🕒 ${esc(pickLbl(o.pickup_at))}</b></div>`:`<div style="grid-column:1/-1"><span class="k">Manzil</span>${esc(o.address)}</div>`}${o.note?`<div style="grid-column:1/-1"><span class="k">Izoh</span>${esc(o.note)}</div>`:""}${o.gift?`<div class="gift-box">🎁 Sovgʻa — chiroyli qadoqlang${o.gift_msg?`<q>${esc(o.gift_msg)}</q>`:""}</div>`:""}</div>
     <div class="items">${o.items.map(i=>`<div><span>${esc(i.name)} × ${i.qty}${i.was?'<span class="sale-tag">SALE</span>':""}</span><span>${won(i.price*i.qty)}</span></div>`).join("")}${o.delivery?`<div><span>🚚 Pochta</span><span>${won(o.delivery)}</span></div>`:""}<div class="t"><span>Jami</span><span>${won(o.total)}</span></div></div>
-    <div style="margin-top:10px">${o.receipt?`<button class="rc-btn" data-rc="${esc(o.receipt)}">🧾 Toʻlov chekini koʻrish</button>`:'<span class="rc-none">Chek yoʻq</span>'}</div>
+    <div style="margin-top:10px">${o.receipt?`<button class="rc-btn" data-rc="${esc(o.receipt)}">🧾 Toʻlov chekini koʻrish</button>`:o.shop?'<span class="rc-none" style="color:#1f7a4a">🏪 Doʻkon — chek talab qilinmaydi</span>':'<span class="rc-none">Chek yoʻq</span>'}</div>
   </article>`).join(""):`<p class="empty">${filter==="all"?"Hozircha buyurtma yoʻq.":"Bu holatda buyurtma yoʻq."}</p>`;
 }
 $("#orders").addEventListener("click",async e=>{const b=e.target.closest("[data-rc]");if(!b)return;b.disabled=true;
