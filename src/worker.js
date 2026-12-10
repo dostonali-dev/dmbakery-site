@@ -20,7 +20,7 @@ const SEED = [
   { id: "eklerchoco", name: "Ekler choco", price: 0, cat: "pishiriq", unit: "quti", kr: "초코 에클레어", img: "/eklerchoco_box.webp", tint: "#f1e2d8", desc: "Shokolad glazuri va oq shokolad chiziqlari bilan ekler. Bir qutida 3 dona." },
   { id: "trubochka", name: "Vafelniy trubochka", price: 0, cat: "pishiriq", unit: "dona", kr: "와플 트루보치카", img: "/trubochka.webp", tint: "#fbeadb", desc: "Qarsildoq vafli trubochka." },
   { id: "paxlava", name: "Paxlava", price: 3000, cat: "pishiriq", unit: "dona", kr: "파흘라바", img: "/paxlava.webp", tint: "#f7e2c8", desc: "Yongʻoq va mayiz bilan qatlamli paxlava, ustidan asal shirasi. Narxi 1 boʻlak uchun." },
-  { id: "rulet", name: "Andijon rulet", price: 0, cat: "tort", unit: "dona", kr: "안디잔 롤케이크", img: "/rulet.webp", tint: "#f8e6c4", desc: "Andijoncha milliy taʼmdagi rulet: yumshoq biskvit va qaymoqli krem. Tarkibi: tuxum, shakar, un, sariyogʻ, quyultirilgan sut. Allergenlar: tuxum, bugʻdoy, sut. Sovutgichda saqlang. Ogʻirligi 395 g ± 10." },
+  { id: "rulet", name: "Andijon rulet (milliy taʼm)", price: 4900, cat: "tort", unit: "dona", kr: "안디잔 롤케이크", img: "/rulet.webp", tint: "#f8e6c4", desc: "Andijoncha milliy taʼmdagi rulet: yumshoq biskvit va qaymoqli krem. Tarkibi: tuxum, shakar, un, sariyogʻ, quyultirilgan sut. Allergenlar: tuxum, bugʻdoy, sut. Sovutgichda saqlang. Ogʻirligi 395 g ± 10." },
   // kolbasalar — narxini admin paneldan qo'ying
   { id: "finskaya", name: "Салями «Финская» 500 g", price: 0, cat: "kolbasa", unit: "dona", kr: "핀란드 살라미 500g", img: "/k_finskaya.webp", tint: "#f8e1dc", desc: "Yarim dudlangan salyami, toʻrli qobiqda. Nonushta va buterbrod uchun. 500 g." },
   { id: "doktorskaya", name: "Докторская 1 kg", price: 0, cat: "kolbasa", unit: "dona", kr: "독토르스카야 소시지 1kg", img: "/k_doktorskaya.webp", tint: "#f6e9e4", desc: "Lazzat Food. Qaynatilgan, yumshoq kolbasa, oliy nav. 1 kg." },
@@ -116,6 +116,7 @@ export class Store extends DurableObject {
     this.once("desc-en-1", () => SEED.forEach((p) => {
       if (DESC_EN[p.id]) this.sql.exec(`UPDATE products SET descr_en = ? WHERE id = ? AND descr = ?`, DESC_EN[p.id], p.id, p.desc);
     }));
+    this.once("rulet-price-1", () => this.sql.exec(`UPDATE products SET price = 4900, name = 'Andijon rulet (milliy taʼm)' WHERE id = 'rulet'`));
     this.once("rulet-1", () => this.sql.exec(`UPDATE products SET imgs = ?, descr_ko = ?, descr_ru = ?, descr_en = ? WHERE id = 'rulet'`,
       JSON.stringify(["/rulet.webp", "/rulet2.webp"]), DESC_I18N.rulet[0], DESC_I18N.rulet[1], DESC_EN.rulet));
     this.once("drinks-1500", () => this.sql.exec(`UPDATE products SET price = 1500 WHERE cat = 'ichimlik' AND price = 0`));
